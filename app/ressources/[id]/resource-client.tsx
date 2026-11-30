@@ -196,7 +196,7 @@ export default function ResourcePageClient({ resource }: ResourcePageClientProps
                       <Button
                         variant="outline"
                         size="sm"
-                        className="cursor-target hover:bg-[#4AAD33]/10 hover:border-[#4AAD33] transition-all duration-300 bg-transparent shrink-0"
+                        className="hover:bg-[#4AAD33]/10 hover:border-[#4AAD33] transition-all duration-300 bg-transparent shrink-0"
                         onClick={() => {
                           const link = document.createElement("a")
                           link.href = file.document.url

@@ -30,7 +30,7 @@ function NavItemWithBrush({ children, className = "" }: { children: React.ReactN
 function DropdownItemWithBrush({ children, href }: { children: React.ReactNode; href: string }) {
   return (
     <DropdownMenuItem asChild className="cursor-pointer p-0 focus:bg-transparent">
-      <Link href={href} className="w-full block cursor-target">
+      <Link href={href} className="w-full block">
         <span className="relative inline-block font-semibold text-black group w-full px-3 py-2 text-base">
           <span className="relative z-10">{children}</span>
         </span>
@@ -67,7 +67,7 @@ export function Navigation({ showTopbar = false }: { showTopbar?: boolean }) {
         <NavBody>
           <Link
             href="/"
-            className="flex items-center space-x-2 cursor-target flex-shrink-0 max-w-[140px] sm:max-w-none"
+            className="flex items-center space-x-2 flex-shrink-0 max-w-[140px] sm:max-w-none"
           >
             <Image
               src="/images/logo-egc.png"
@@ -80,7 +80,7 @@ export function Navigation({ showTopbar = false }: { showTopbar?: boolean }) {
           </Link>
 
           <div className="hidden md:flex items-center space-x-1">
-            <Link href="/les-egc" className="text-base text-black transition-colors px-3 py-2 rounded-md cursor-target">
+            <Link href="/les-egc" className="text-base text-black transition-colors px-3 py-2 rounded-md">
               <NavItemWithBrush>Notre ambition</NavItemWithBrush>
             </Link>
 
@@ -128,10 +128,10 @@ export function Navigation({ showTopbar = false }: { showTopbar?: boolean }) {
               </DropdownMenuContent>
             </DropdownMenu>
 
-            <Link href="/a-propos" className="text-base text-black transition-colors px-3 py-2 rounded-md cursor-target">
+            <Link href="/a-propos" className="text-base text-black transition-colors px-3 py-2 rounded-md">
               <NavItemWithBrush>A propos</NavItemWithBrush>
             </Link>
-            <Link href="/contact" className="text-base text-black transition-colors px-3 py-2 rounded-md cursor-target">
+            <Link href="/contact" className="text-base text-black transition-colors px-3 py-2 rounded-md">
               <NavItemWithBrush>Contact</NavItemWithBrush>
             </Link>
           </div>

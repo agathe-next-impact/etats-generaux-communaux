@@ -9,8 +9,6 @@ import { ScrollToTop } from "@/components/scroll-to-top"
 import { getArchivePageTitles } from "@/lib/wordpress"
 import "./globals.css"
 import "@/styles/wp-block-library.css" // styles des blocs Gutenberg (copie locale)
-import TargetCursor from "@/components/TargetCursorClient"
-import { ExitIntentPopup } from "@/components/ui/exit-intent-popup"
 import { CookieConsent } from "@/components/cookie-consent"
 import { SITE_URL } from "@/lib/site"
 
@@ -106,14 +104,6 @@ export default async function RootLayout({
     <html lang="fr" className={raleway.variable} suppressHydrationWarning>
       <body className="font-sans antialiased" suppressHydrationWarning>
         <CookieConsent gaId={process.env.GA_ID} clarityId={process.env.CLARITY_ID} />
-      {/* Exit Intent Popup */}
-        <ExitIntentPopup
-          title="Rejoignez notre newsletter !"
-          description="Ne manquez rien des actualités des États Généraux Communaux. Inscrivez-vous à notre newsletter pour recevoir les dernières nouvelles, événements et ressources directement dans votre boîte mail."
-          buttonText="S'inscrire"
-          sensitivity={20}
-          showOnce={true}
-        />
         {showTopbar && (
           <Suspense fallback={null}>
             <Topbar />
@@ -128,7 +118,6 @@ export default async function RootLayout({
           <Footer />
           <ScrollToTop />
         </Suspense>
-        <TargetCursor />
       </body>
     </html>
   )
