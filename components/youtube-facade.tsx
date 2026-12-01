@@ -9,18 +9,28 @@ interface YouTubeFacadeProps {
   title: string
   /** Paramètres d'URL d'origine (start, list…) à conserver */
   search?: string
+  /** Attribut sizes de la vignette */
+  sizes?: string
+  /** Vignette prioritaire (au-dessus de la ligne de flottaison) */
+  priority?: boolean
+  /** Charge directement le lecteur en lecture automatique (ex. vidéo choisie dans une liste) */
+  autoStart?: boolean
 }
 
 /**
  * Façade YouTube : affiche la vignette (servie par l'optimiseur d'images du site, donc sans
  * contact avec Google) et ne charge le lecteur (~1 Mo de JS) qu'au clic.
  */
-export function YouTubeFacade({ videoId, title, search = "" }: YouTubeFacadeProps) {
-  const [isActive, setIsActive] = useState(false)
+export function YouTubeFacade({ videoId, title, search = "", sizes = "(min-width: 768px) 50vw, 100vw", priority = false, autoStart = false }: YouTubeFacadeProps) {
+  const [isActive, setIsActive] = useState(autoStart)
 
   if (isActive) {
     const params = new URLSearchParams(search)
     params.set("autoplay", "1")
+    // Vidéos suggérées (pause / fin) limitées à la chaîne de la vidéo : YouTube ne permet plus de les masquer totalement
+    params.set("rel", "0")
+    // Pas d'annotations / fiches superposées
+    params.set("iv_load_policy", "3")
     return (
       <iframe
         src={`https://www.youtube-nocookie.com/embed/${videoId}?${params.toString()}`}
@@ -43,7 +53,8 @@ export function YouTubeFacade({ videoId, title, search = "" }: YouTubeFacadeProp
         src={`https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`}
         alt=""
         fill
-        sizes="(min-width: 768px) 50vw, 100vw"
+        sizes={sizes}
+        priority={priority}
         className="object-cover"
       />
       <span className="absolute inset-0 flex items-center justify-center bg-black/20 group-hover:bg-black/30 transition-colors">

@@ -931,3 +931,21 @@ button:focus-visible {
     animation: spin-slow 20s linear infinite;
   }
 }
+
+/* Bande défilante des logos partenaires (components/logos-marquee.tsx) */
+@keyframes logos-marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+.logos-marquee-track {
+  animation: logos-marquee 40s linear infinite;
+}
+.logos-marquee:hover .logos-marquee-track,
+.logos-marquee:focus-within .logos-marquee-track {
+  animation-play-state: paused;
+}
+@media (prefers-reduced-motion: reduce) {
+  .logos-marquee-track {
+    animation: none;
+  }
+}

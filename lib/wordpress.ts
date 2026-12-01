@@ -182,6 +182,12 @@ export interface HomePageACF {
   };
   section_hero?: {
     titre?: string;
+    /** Playlist YouTube du hero : URL contenant list=, ID de playlist, ou ID/URL de chaîne (UC…) */
+    playlist_youtube?: string;
+    /** Post LinkedIn à embarquer : URL du post, URL d'embed ou URN urn:li:activity:… */
+    post_linkedin?: string;
+    /** Page LinkedIn de l'organisation (lien « Voir sur LinkedIn ») */
+    page_linkedin?: string;
     "sous-titre"?: string;
     chapeau?: string;
     cta_de_gauche?: {

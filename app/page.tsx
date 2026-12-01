@@ -20,12 +20,9 @@ interface PageProps {
 
 import { Suspense } from "react"
 import { Button } from "@/components/ui/button"
-import { Card, CardContent } from "@/components/ui/card"
 import { EventCard } from "@/components/event-card"
-import { ArticlesCarousel } from "@/components/articles-carousel"
 import { LocalGroupCard } from "@/components/local-group-card"
 import { GoogleMap } from "@/components/google-map"
-import { YouTubeFacade } from "@/components/youtube-facade"
 import { getPosts, getEvents, getLocalGroups, getHomePageData } from "@/lib/wordpress"
 import type { HomePageACF } from "@/lib/wordpress"
 import Link from "next/link"
@@ -33,8 +30,10 @@ import { ArrowRight } from "lucide-react"
 import { Highlighter } from "@/components/ui/highlighter"
 import { LatestNews } from "@/components/latest-news"
 import { VerticalTimeline } from "@/components/vertical-timeline"
-import { HeroSection } from "@/components/hero-section"
-import { ElectionsMunicipalesSection } from "@/components/elections-municipales-section"
+import { HeroMedia } from "@/components/hero-media"
+import { LogosMarquee } from "@/components/logos-marquee"
+import { HeroBanner } from "@/components/hero-banner"
+// import { ElectionsMunicipalesSection } from "@/components/elections-municipales-section" // section masquée
 import RessourcesBannerHomepage from "@/components/ressources-banner-homepage"
 import { VideosGridSection } from "@/components/videos-grid-section"
 
@@ -90,74 +89,6 @@ async function UpcomingEvents() {
           {upcomingEvents.map((event) => (
             <EventCard key={event.id} event={event} />
           ))}
-        </div>
-      </div>
-    </section>
-  )
-}
-
-async function ArticlesAndEvents({ acfData }: { acfData?: HomePageACF["section_actus_evenements"] }) {
-  const { posts } = await getPosts({ per_page: 3, orderby: "date", order: "desc" })
-
-  if (posts.length === 0) {
-    return null
-  }
-
-  return (
-    <section className="py-16 lg:py-24 bg-white">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-          {/* Left Column - Articles Carousel */}
-          {posts.length > 0 && (
-            <div>
-              <div className="mb-6">
-                {acfData?.titre_actus && (
-                  <h2 className="text-2xl md:text-3xl uppercase text-foreground mb-2">
-                    <Highlighter
-                      action="underline"
-                      color="#E73628"
-                      strokeWidth={3}
-                      animationDuration={600}
-                      iterations={1}
-                      isView={true}
-                    >
-                      {acfData.titre_actus}
-                    </Highlighter>
-                  </h2>
-                )}
-                {acfData?.soustitre_actus && <p className="text-muted-foreground">{acfData.soustitre_actus}</p>}
-              </div>
-              <ArticlesCarousel posts={posts} />
-            </div>
-          )}
-
-          <div>
-            <div className="space-y-6">
-              {/* Title */}
-              <h2 className="text-2xl md:text-3xl uppercase text-foreground">
-                <Highlighter
-                  action="underline"
-                  color="#E73628"
-                  strokeWidth={3}
-                  animationDuration={600}
-                  iterations={1}
-                  isView={true}
-                >
-                  Les Doléances
-                </Highlighter>
-              </h2>
-
-              {/* YouTube Video Embed */}
-              <div className="relative w-full aspect-video rounded-lg overflow-hidden shadow-lg border border-border">
-                <YouTubeFacade videoId="75DPKvfnGac" title="Les Doléances - Documentaire" />
-              </div>
-
-              {/* Subtitle */}
-              <p className="text-muted-foreground text-lg">
-                le documentaire de Hélène Desplanques, reconnu d'utilité publique en 2025
-              </p>
-            </div>
-          </div>
         </div>
       </div>
     </section>
@@ -234,7 +165,15 @@ export default async function HomePage() {
 
   return (
     <div className="min-h-screen pt-[150px]">
-      {acf?.section_hero && <HeroSection acf={acf.section_hero} />}
+      {acf?.section_hero && <HeroMedia acf={acf.section_hero} />}
+
+      {/* Logos partenaires, juste sous la ligne de flottaison */}
+      <Suspense fallback={null}>
+        <LogosMarquee />
+      </Suspense>
+
+      {/* Bannière : titre, sous-titre, chapeau et CTA (champs ACF du hero) */}
+      {acf?.section_hero && <HeroBanner acf={acf.section_hero} />}
 
       {/* Grille de vidéos (champs ACF section_videos) sous le hero */}
       {acf?.section_videos && <VideosGridSection acfData={acf.section_videos} />}
@@ -242,12 +181,13 @@ export default async function HomePage() {
       {/* Ressources et Kits Banner Section */}
       <RessourcesBannerHomepage />
 
-      {/* Section élections municipales sous le hero */}
+      {/* Section élections municipales (actus municipales) : masquée — décommenter pour la réafficher
       {acf?.section_municipales && (
         <Suspense>
           <ElectionsMunicipalesSection acfData={acf.section_municipales} />
         </Suspense>
       )}
+      */}
 
       {/* Map and Local Groups Section */}
       <Suspense
@@ -274,40 +214,6 @@ export default async function HomePage() {
         <MapAndEventsSection acfData={acf?.section_groupes_evenements} />
       </Suspense>
 
-      {/* Articles and Events Section */}
-      <Suspense
-        fallback={
-          <section className="py-16 lg:py-24 bg-white">
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-                <div className="animate-pulse">
-                  <div className="h-8 bg-muted rounded w-48 mb-6" />
-                  <Card>
-                    <div className="bg-muted h-64" />
-                    <CardContent className="p-6">
-                      <div className="space-y-3">
-                        <div className="h-4 bg-muted rounded w-32" />
-                        <div className="h-6 bg-muted rounded" />
-                        <div className="h-4 bg-muted rounded w-full" />
-                      </div>
-                    </CardContent>
-                  </Card>
-                </div>
-                <div className="animate-pulse">
-                  <div className="h-8 bg-muted rounded w-48 mb-6" />
-                  <div className="space-y-4">
-                    {Array.from({ length: 3 }).map((_, i) => (
-                      <div key={i} className="h-20 bg-muted rounded" />
-                    ))}
-                  </div>
-                </div>
-              </div>
-            </div>
-          </section>
-        }
-      >
-        <ArticlesAndEvents acfData={acf?.section_actus_evenements} />
-      </Suspense>
 
       
 

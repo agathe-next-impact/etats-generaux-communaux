@@ -1,0 +1,142 @@
+/**
+ * Utilitaires d'intégration (YouTube, LinkedIn) pour le hero de la page d'accueil.
+ * Les valeurs viennent d'ACF et peuvent être saisies sous plusieurs formes : on normalise ici.
+ */
+
+/**
+ * Extrait l'identifiant de playlist YouTube.
+ * Accepte : URL contenant `list=…`, ID de playlist (PL…, UU…), ou ID de chaîne (UC…)
+ * — dans ce dernier cas on renvoie la playlist « uploads » (UU…) qui liste toutes les vidéos.
+ */
+export function parseYouTubePlaylistId(input?: string | null): string | null {
+  if (!input) return null
+  const value = input.trim()
+
+  try {
+    const url = new URL(value)
+    const list = url.searchParams.get("list")
+    if (list) return list
+    const channel = url.pathname.match(/\/channel\/(UC[\w-]{22})/)
+    if (channel) return `UU${channel[1].slice(2)}`
+    return null
+  } catch {
+    // pas une URL : ID brut
+  }
+
+  if (/^UC[\w-]{22}$/.test(value)) return `UU${value.slice(2)}`
+  if (/^(PL|UU|OL|FL)[\w-]{10,}$/.test(value)) return value
+  return null
+}
+
+/**
+ * Extrait l'ID d'une vidéo YouTube seule (youtu.be/…, watch?v=…, /shorts/…, /embed/…, /live/…).
+ */
+export function parseYouTubeVideoId(input?: string | null): string | null {
+  if (!input) return null
+  if (/^[\w-]{11}$/.test(input.trim())) return input.trim()
+  try {
+    const url = new URL(input.trim())
+    if (url.hostname.endsWith("youtu.be")) return url.pathname.slice(1).match(/^[\w-]{11}/)?.[0] ?? null
+    const v = url.searchParams.get("v")
+    if (v && /^[\w-]{11}$/.test(v)) return v
+    return url.pathname.match(/\/(?:shorts|embed|live)\/([\w-]{11})/)?.[1] ?? null
+  } catch {
+    return null
+  }
+}
+
+export interface YouTubeVideo {
+  videoId: string
+  title: string
+}
+
+function decodeXml(text: string): string {
+  return text
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;|&apos;/g, "'")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&amp;/g, "&")
+}
+
+/** Vidéos d'une playlist (ou des uploads d'une chaîne), lues dans le flux RSS public — sans clé API. */
+export async function getPlaylistVideos(playlistId: string, limit = 8): Promise<YouTubeVideo[]> {
+  try {
+    const res = await fetch(
+      `https://www.youtube.com/feeds/videos.xml?playlist_id=${encodeURIComponent(playlistId)}`,
+      { next: { revalidate: 3600 } },
+    )
+    if (!res.ok) return []
+    const xml = await res.text()
+    return xml
+      .split("<entry>")
+      .slice(1)
+      .map((entry) => ({
+        videoId: entry.match(/<yt:videoId>([\w-]{11})<\/yt:videoId>/)?.[1] ?? "",
+        title: decodeXml(entry.match(/<title>([^<]*)<\/title>/)?.[1] ?? ""),
+      }))
+      .filter((v) => v.videoId)
+      .slice(0, limit)
+  } catch {
+    return []
+  }
+}
+
+/** Titre d'une vidéo via l'oEmbed public de YouTube (chaîne vide si indisponible). */
+async function getVideoTitle(videoId: string): Promise<string> {
+  try {
+    const res = await fetch(
+      `https://www.youtube.com/oembed?format=json&url=${encodeURIComponent(`https://www.youtube.com/watch?v=${videoId}`)}`,
+      { next: { revalidate: 86400 } },
+    )
+    if (!res.ok) return ""
+    const data = (await res.json()) as { title?: string }
+    return data.title ?? ""
+  } catch {
+    return ""
+  }
+}
+
+/**
+ * Liste des vidéos à partir du champ ACF :
+ * - playlist ou chaîne (list=…, PL…, UC…) → vidéos du flux RSS ;
+ * - sinon, une ou plusieurs URL de vidéos (séparées par des retours à la ligne, espaces ou virgules).
+ */
+export async function getYouTubeVideos(input?: string | null, limit = 8): Promise<YouTubeVideo[]> {
+  if (!input?.trim()) return []
+
+  const playlistId = parseYouTubePlaylistId(input)
+  if (playlistId) {
+    const videos = await getPlaylistVideos(playlistId, limit)
+    if (videos.length > 0) return videos
+  }
+
+  const ids = [
+    ...new Set(
+      input
+        .split(/[\s,;]+/)
+        .map((part) => parseYouTubeVideoId(part))
+        .filter((id): id is string => Boolean(id)),
+    ),
+  ].slice(0, limit)
+
+  return Promise.all(ids.map(async (videoId) => ({ videoId, title: await getVideoTitle(videoId) })))
+}
+
+/**
+ * URL d'embed d'un post LinkedIn.
+ * Accepte : URL d'embed, URN (urn:li:activity|share|ugcPost:…), URL /feed/update/urn:…,
+ * ou URL publique de post (/posts/…-activity-1234567890-xxxx).
+ */
+export function parseLinkedInEmbedUrl(input?: string | null): string | null {
+  if (!input) return null
+  const value = input.trim()
+
+  const urn = value.match(/urn:li:(activity|share|ugcPost):(\d+)/)
+  if (urn) return `https://www.linkedin.com/embed/feed/update/urn:li:${urn[1]}:${urn[2]}`
+
+  const activity = value.match(/activity-(\d{15,})/)
+  if (activity) return `https://www.linkedin.com/embed/feed/update/urn:li:activity:${activity[1]}`
+
+  return null
+}
