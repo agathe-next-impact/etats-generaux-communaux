@@ -8,7 +8,7 @@ import Image from "next/image"
 import Link from "next/link"
 import { Badge } from "@/components/ui/badge"
 import type { WordPressPost } from "@/lib/wordpress"
-import { formatDate, stripHtml, decodeHtmlEntities } from "@/lib/wordpress"
+import { formatDate, stripHtml, decodeHtmlEntities } from "@/lib/wordpress-format"
 
 interface ArticlesCarouselProps {
   posts: WordPressPost[]

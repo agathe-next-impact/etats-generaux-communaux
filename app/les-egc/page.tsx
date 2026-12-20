@@ -1,22 +1,5 @@
 export const revalidate = 60
-import {
-  PreviewProvider,
-  PreviewBanner,
-  PreviewContent,
-  PreviewTitle,
-  PreviewBody,
-  PreviewMeta,
-  PreviewFeaturedImage,
-} from '@/components/preview';
-import { fetchPreviewPost, fetchDraftPost, type WPPost } from '@/lib/wordpress-api';
 
-interface PageProps {
-  params: Promise<{ slug: string }>;
-  searchParams: Promise<{ 
-    preview?: string;
-    id?: string;
-  }>;
-}
 
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
@@ -684,7 +667,8 @@ export default async function LesEGCPage() {
         </div>
       </section>
 
-      {/* How to get help Section 
+      {/* Comment se faire aider ? */}
+      {(acf.help_section?.title || acf.help_section?.content) && (
       <section className="py-16 lg:py-24 bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-12">
@@ -705,25 +689,36 @@ export default async function LesEGCPage() {
           <Card className="max-w-4xl mx-auto border-2 relative overflow-visible" style={{ borderColor: "#F4E63C" }}>
             <CardContent className="p-8">
               <div className="space-y-6">
-                <div className="text-lg text-muted-foreground leading-relaxed">
+                <div className="text-lg text-muted-foreground leading-relaxed space-y-4">
                   <div dangerouslySetInnerHTML={{ __html: sanitizeHtml(acf.help_section?.content || "") }} />
                 </div>
 
-                <div className="bg-background p-6 rounded-lg border">
-                  <h3 className="text-xl font-black mb-4 text-center uppercase">Informations et contact</h3>
-                  <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
-                    <Button>
-                      <Link href={acf.help_section?.website_url || "#"} target="_blank" rel="noopener noreferrer">
-                          {acf.help_section?.website_text || "Visiter le site"}
-                      </Link>
-                    </Button>
-                    <Button>
-                      <Link href={`tel:${acf.help_section?.phone || ""}`}>
-                          {acf.help_section?.phone_text || "Nous appeler"}
-                      </Link>
-                    </Button>
-                  </div>
-                </div>
+                {(() => {
+                  const website = acf.help_section?.website_url?.trim()
+                  // Bouton téléphone seulement si le champ contient un vrai numéro
+                  const phone = acf.help_section?.phone?.replace(/[^\d+]/g, "")
+                  const hasPhone = Boolean(phone && phone.replace(/\D/g, "").length >= 6)
+                  return (
+                    <div className="bg-background p-6 rounded-lg border">
+                      <h3 className="text-xl font-black mb-4 text-center uppercase">Informations et contact</h3>
+                      <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
+                        <Button asChild>
+                          <Link href="/contact">Nous écrire</Link>
+                        </Button>
+                        {website && (
+                          <Button asChild variant="outline">
+                            <Link href={website}>{acf.help_section?.website_text || "Visiter le site"}</Link>
+                          </Button>
+                        )}
+                        {hasPhone && (
+                          <Button asChild variant="outline">
+                            <a href={`tel:${phone}`}>{acf.help_section?.phone_text || "Nous appeler"}</a>
+                          </Button>
+                        )}
+                      </div>
+                    </div>
+                  )
+                })()}
               </div>
             </CardContent>
             <div className="absolute -bottom-8 -right-8">
@@ -732,7 +727,7 @@ export default async function LesEGCPage() {
           </Card>
         </div>
       </section>
-      */}
+      )}
 
       {/* Call to Action */}
       <section className="py-16 lg:py-24 bg-white relative">

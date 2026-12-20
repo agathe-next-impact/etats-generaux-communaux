@@ -4,7 +4,7 @@ import Highlighter from "@/components/ui/highlighter"
 import { Card, CardContent } from "@/components/ui/card"
 import Image from "next/image"
 import type { DemanderDoleancesPageACF } from "@/lib/wordpress"
-import { transformWordPressUrls } from "@/lib/wordpress"
+import { transformWordPressUrls } from "@/lib/wordpress-format"
 import { sanitizeHtml } from "@/lib/sanitize"
 
 interface DemanderDoleancesClientProps {

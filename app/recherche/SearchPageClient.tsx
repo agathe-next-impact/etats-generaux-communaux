@@ -12,7 +12,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Search, FileText, Calendar, Download, Play, MapPin, ArrowRight, Loader2 } from "lucide-react"
 import Link from "next/link"
 import Image from "next/image"
-import { formatDate } from "@/lib/wordpress"
+import { formatDate } from "@/lib/wordpress-format"
 
 interface SearchResult {
   type: "article" | "resource" | "event"

@@ -7,7 +7,7 @@ import { Badge } from "@/components/ui/badge"
 import { Card, CardContent } from "@/components/ui/card"
 import { ArrowLeft, Download, FileText, Video } from "lucide-react"
 import type { WordPressResource } from "@/lib/wordpress"
-import { decodeHtmlEntities } from "@/lib/wordpress"
+import { decodeHtmlEntities } from "@/lib/wordpress-format"
 import { sanitizeHtml, validateUrl } from "@/lib/sanitize"
 import { Highlighter } from "@/components/ui/highlighter"
 

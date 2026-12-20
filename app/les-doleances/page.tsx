@@ -1,12 +1,5 @@
 export const revalidate = 60
 
-interface PageProps {
-  params: Promise<{ slug: string }>;
-  searchParams: Promise<{ 
-    preview?: string;
-    id?: string;
-  }>;
-}
 
 import { getDoleancesPageData } from "@/lib/wordpress"
 import { DoleancesClient } from "./doleances-client"

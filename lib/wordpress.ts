@@ -1,4 +1,22 @@
 // Minimal interface for WordPressCategory (used in getCategories)
+import type { PreviewContent } from "./preview";
+import { stripHtml, formatDate, transformWordPressUrls, decodeHtmlEntities } from "./wordpress-format";
+
+export { stripHtml, formatDate, transformWordPressUrls, decodeHtmlEntities };
+
+/**
+ * Version non publiée d'un contenu en cours de prévisualisation (voir lib/preview.ts).
+ * Chargement dynamique côté serveur uniquement : ce fichier est aussi importé par des composants client.
+ */
+async function getPreviewContent(
+  types: string | string[],
+  match?: { id?: number | string; slug?: string },
+): Promise<PreviewContent | null> {
+  if (typeof window !== "undefined") return null;
+  const { getPreviewContent: read } = await import("./preview");
+  return read(types, match);
+}
+
 export interface WordPressCategory {
   id: number;
   name: string;
@@ -645,6 +663,8 @@ export async function getPosts(params?: {
 }
 
 export async function getPost(slug: string): Promise<WordPressPost | null> {
+  const preview = await getPreviewContent("post", { slug })
+  if (preview) return preview as unknown as WordPressPost
   try {
     const response = await fetch(
       `${WP_API_URL}/posts?slug=${encodeSlug(slug)}&_embed=true`,
@@ -772,6 +792,7 @@ export async function getResources(params?: {
 }
 
 export async function getLocalGroups(): Promise<WordPressLocalGroup[]> {
+  const preview = await getPreviewContent("groupe-locaux")
   try {
     // Try to fetch from the "groupe-locaux" custom post type
     const response = await fetch(
@@ -789,8 +810,11 @@ export async function getLocalGroups(): Promise<WordPressLocalGroup[]> {
       throw new Error("WordPress not available");
     }
 
-    const groups = await validateJsonResponse(response);
-    return Array.isArray(groups) ? groups : [];
+    const groups: WordPressLocalGroup[] = await validateJsonResponse(response);
+    const list = Array.isArray(groups) ? groups : [];
+    if (!preview) return list;
+    // Prévisualisation : le groupe modifié (ou le brouillon) en tête de liste
+    return [preview as unknown as WordPressLocalGroup, ...list.filter((g) => g.id !== preview.id)];
   } catch (error) {
     return [];
   }
@@ -962,22 +986,14 @@ export async function getEventCategories(): Promise<WordPressTaxonomy[]> {
 export const getEventTypes = getEventCategories;
 
 // Utility function to strip HTML tags from content and decode HTML entities
-export function stripHtml(html: string): string {
-  const stripped = html.replace(/<[^>]*>/g, "");
-  return decodeHtmlEntities(stripped);
-}
+
 
 // Utility function to format date
-export function formatDate(dateString: string): string {
-  const date = new Date(dateString);
-  return date.toLocaleDateString("fr-FR", {
-    year: "numeric",
-    month: "long",
-    day: "numeric",
-  });
-}
+
 
 export async function getEvent(slug: string): Promise<WordPressEvent | null> {
+  const preview = await getPreviewContent("evenement", { slug })
+  if (preview) return preview as unknown as WordPressEvent
   try {
     const response = await fetch(
       `${WP_API_URL}/evenement?slug=${encodeSlug(slug)}&_embed=true&acf_format=standard`,
@@ -1007,6 +1023,8 @@ export async function getEvent(slug: string): Promise<WordPressEvent | null> {
 export async function getResource(
   idOrSlug: string,
 ): Promise<WordPressResource | null> {
+  const preview = await getPreviewContent("ressource", { id: idOrSlug, slug: idOrSlug })
+  if (preview) return preview as unknown as WordPressResource
   try {
     const isNumericId = /^\d+$/.test(idOrSlug);
 
@@ -1065,6 +1083,8 @@ export async function getResource(
 }
 
 export async function getPageBySlug(slug: string): Promise<any | null> {
+  const preview = await getPreviewContent("page", { slug })
+  if (preview) return preview
   try {
     const response = await fetch(
       `${WP_API_URL}/pages?slug=${slug}&acf_format=standard`,
@@ -1405,62 +1425,7 @@ export async function getLegalNoticePageData(slug: string = "mentions-legales"):
   }
 }
 
-export function transformWordPressUrls(html: string): string {
-  if (!html) return html;
 
-  // Get WordPress domain from API URL
-  const wpApiUrl = process.env.NEXT_PUBLIC_WORDPRESS_API_URL || "";
-  const wpDomain = wpApiUrl.replace("/wp-json/wp/v2", "").replace(/\/$/, "");
-
-  if (!wpDomain) return html;
-
-  // Replace WordPress domain URLs with relative paths
-  // Match href="https://wordpress-domain.com/page-slug" or href="https://wordpress-domain.com/page-slug/"
-  const domainRegex = new RegExp(
-    `href="${wpDomain.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(/[^"]*)"`,
-    "gi",
-  );
-
-  return html.replace(domainRegex, 'href="$1"');
-}
 
 // Utility function to decode HTML entities
-export function decodeHtmlEntities(text: string): string {
-  if (!text) return text;
 
-  // Create a temporary element to decode HTML entities
-  if (typeof document !== "undefined") {
-    const textarea = document.createElement("textarea");
-    textarea.innerHTML = text;
-    return textarea.value;
-  }
-
-  // Server-side fallback: decode common HTML entities manually
-  return text
-    .replace(/&amp;/g, "&")
-    .replace(/&lt;/g, "<")
-    .replace(/&gt;/g, ">")
-    .replace(/&quot;/g, '"')
-    .replace(/&#039;/g, "'")
-    .replace(/&rsquo;/g, "\u2019")
-    .replace(/&lsquo;/g, "\u2018")
-    .replace(/&rdquo;/g, "\u201D")
-    .replace(/&ldquo;/g, "\u201C")
-    .replace(/&mdash;/g, "\u2014")
-    .replace(/&ndash;/g, "\u2013")
-    .replace(/&hellip;/g, "\u2026")
-    .replace(/&#8217;/g, "\u2019")
-    .replace(/&#8216;/g, "\u2018")
-    .replace(/&#8220;/g, "\u201C")
-    .replace(/&#8221;/g, "\u201D")
-    .replace(/&eacute;/g, "é")
-    .replace(/&egrave;/g, "è")
-    .replace(/&ecirc;/g, "ê")
-    .replace(/&agrave;/g, "à")
-    .replace(/&acirc;/g, "â")
-    .replace(/&ocirc;/g, "ô")
-    .replace(/&ucirc;/g, "û")
-    .replace(/&ccedil;/g, "ç")
-    .replace(/&nbsp;/g, " ")
-    .replace(/&#(\d+);/g, (match, dec) => String.fromCharCode(dec));
-}

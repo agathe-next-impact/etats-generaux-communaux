@@ -1,88 +1,46 @@
-import { NextRequest, NextResponse } from 'next/server';
-import { draftMode } from 'next/headers';
-import { validatePreviewSecret, fetchPreviewPost } from '@/lib/wordpress-api';
+import { NextRequest, NextResponse } from "next/server"
+import { draftMode } from "next/headers"
+import { safeCompareSecret } from "@/lib/secrets"
+import { PREVIEW_COOKIE, fetchPreviewContent, previewPath } from "@/lib/preview"
 
 /**
- * API Route: Enable Preview Mode
- * 
- * This endpoint is called by WordPress when a user clicks "Preview" in the editor.
- * It validates the request and redirects to the preview page with draft mode enabled.
- * 
- * Expected query parameters:
- * - secret: The preview secret token (must match WP_PREVIEW_SECRET)
- * - id: The post/page ID
- * - postType: The post type (post, page, or custom post type)
- * - slug: Optional slug for the redirect URL
- * - token: Optional JWT token for authenticated requests
+ * Bouton « Prévisualiser » de WordPress : /api/preview?secret=…&id=…&postType=…
+ * Vérifie le secret, active le mode brouillon, note le contenu prévisualisé dans un cookie,
+ * puis redirige vers la page publique correspondante.
  */
 export async function GET(request: NextRequest) {
-  const { searchParams } = new URL(request.url);
-  
-  const secret = searchParams.get('secret');
-  const id = searchParams.get('id');
-  const postType = searchParams.get('postType') || searchParams.get('post_type') || 'post';
-  const slug = searchParams.get('slug');
-  const token = searchParams.get('token');
+  const { searchParams } = new URL(request.url)
+  const id = searchParams.get("id")
+  const postType = searchParams.get("postType") || searchParams.get("post_type") || "post"
 
-  // Validate required parameters
-  if (!id) {
+  if (!safeCompareSecret(searchParams.get("secret"), process.env.WP_PREVIEW_SECRET)) {
+    return NextResponse.json({ message: "Secret de prévisualisation invalide" }, { status: 401 })
+  }
+  if (!id || !/^\d{1,10}$/.test(id) || !/^[a-z0-9_-]{1,40}$/.test(postType)) {
+    return NextResponse.json({ message: "Paramètres de prévisualisation invalides" }, { status: 400 })
+  }
+
+  const content = await fetchPreviewContent(Number(id))
+  if (!content) {
     return NextResponse.json(
-      { message: 'Missing required parameter: id' },
-      { status: 400 }
-    );
+      {
+        message:
+          "Contenu introuvable. Vérifiez que l'extension WordPress « EGC – Prévisualisation » est activée et que le secret est identique des deux côtés.",
+      },
+      { status: 404 },
+    )
   }
 
-  // Validate the preview secret
-  if (!validatePreviewSecret(secret || undefined)) {
-    return NextResponse.json(
-      { message: 'Invalid preview secret' },
-      { status: 401 }
-    );
-  }
+  const draft = await draftMode()
+  draft.enable()
 
-  // Fetch the post to verify it exists
-  const post = await fetchPreviewPost({
-    id,
-    postType,
-    token: token || undefined,
-  });
-
-  if (!post) {
-    // Détails techniques uniquement dans les logs serveur
-    console.error(`[preview] Contenu introuvable : id=${id} postType=${postType}`);
-    return NextResponse.json({ message: 'Post not found' }, { status: 404 });
-  }
-
-  // Enable Draft Mode
-  const draft = await draftMode();
-  draft.enable();
-
-  // Build the redirect URL based on post type
-  let redirectUrl = '/';
-  const postSlug = slug || post.slug;
-
-  switch (postType) {
-    case 'post':
-      redirectUrl = `/blog/${postSlug}`;
-      break;
-    case 'page':
-      redirectUrl = `/${postSlug}`;
-      break;
-    default:
-      // Custom post types
-      redirectUrl = `/${postType}/${postSlug}`;
-      break;
-  }
-
-  // Add preview query parameters
-  const previewUrl = new URL(redirectUrl, request.url);
-  previewUrl.searchParams.set('preview', 'true');
-  previewUrl.searchParams.set('id', id);
-  previewUrl.searchParams.set('postType', postType);
-  if (token) {
-    previewUrl.searchParams.set('token', token);
-  }
-
-  // Redirect to the preview page
-  return NextResponse.redirect(previewUrl);
+  const response = NextResponse.redirect(new URL(previewPath(content.type, content), request.url))
+  response.cookies.set(PREVIEW_COOKIE, `${content.type}:${content.id}`, {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "lax",
+    path: "/",
+    maxAge: 60 * 60, // une heure
+  })
+  return response
 }

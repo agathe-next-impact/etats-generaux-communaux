@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { draftMode } from 'next/headers';
+import { PREVIEW_COOKIE } from '@/lib/preview';
 
 /**
  * API Route: Exit Preview Mode
@@ -20,6 +21,7 @@ export async function GET(request: NextRequest) {
   const draft = await draftMode();
   draft.disable();
 
-  // Redirect to the specified URL or homepage
-  return NextResponse.redirect(new URL(redirectTo, request.url));
+  const response = NextResponse.redirect(new URL(redirectTo, request.url));
+  response.cookies.delete(PREVIEW_COOKIE);
+  return response;
 }

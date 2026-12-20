@@ -3,6 +3,7 @@ import type { Metadata } from "next"
 import localFont from "next/font/local"
 import { Navigation } from "@/components/navigation"
 import { Topbar } from "@/components/topbar"
+import { PreviewBanner } from "@/components/preview-banner"
 import { Footer } from "@/components/footer"
 import { Suspense } from "react"
 import { ScrollToTop } from "@/components/scroll-to-top"
@@ -114,6 +115,7 @@ export default async function RootLayout({
           <Navigation showTopbar={showTopbar} />
         </Suspense>
         <main className="min-h-screen">{children}</main>
+        <PreviewBanner />
         <Suspense fallback={null}>
           <Footer />
           <ScrollToTop />

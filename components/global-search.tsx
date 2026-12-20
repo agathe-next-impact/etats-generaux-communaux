@@ -10,7 +10,7 @@ import { Input } from "@/components/ui/input"
 import { Card, CardContent } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Search, X, FileText, Download, Calendar, MapPin, ArrowRight } from "lucide-react"
-import { formatDate } from "@/lib/wordpress"
+import { formatDate } from "@/lib/wordpress-format"
 import { Highlighter } from "@/components/ui/highlighter"
 
 interface SearchResult {

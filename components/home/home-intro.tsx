@@ -58,7 +58,7 @@ export function HomeIntro({ hero, videosSection, videos }: HomeIntroProps) {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 lg:py-12">
         <div className="grid grid-cols-1 lg:grid-cols-5 gap-6 lg:gap-8 items-stretch">
           {/* Présentation de la démarche */}
-          <div className="lg:col-span-3 flex flex-col justify-center rounded-2xl bg-[#F6F6F1] border border-border px-6 py-8 md:px-10 md:py-10">
+          <div className="lg:col-span-3 flex flex-col justify-center rounded-2xl bg-white border-2 border-[#F4E63C] px-6 py-8 md:px-10 md:py-10">
             <div className="border-l-[6px] border-[#F4E63C] pl-5 md:pl-6">
               <h1
                 id="hero-title"
