@@ -140,3 +140,25 @@ export function parseLinkedInEmbedUrl(input?: string | null): string | null {
 
   return null
 }
+
+/**
+ * Vidéos YouTube choisies dans le répéteur ACF « section_videos.videos » (HTML oEmbed ou URL),
+ * dans l'ordre de saisie. Les vidéos non YouTube sont ignorées.
+ */
+export function getSelectedYouTubeVideos(
+  items?: Array<{ titre?: string; video?: string }> | null,
+): YouTubeVideo[] {
+  const seen = new Set<string>()
+  const videos: YouTubeVideo[] = []
+  for (const item of items ?? []) {
+    const raw = item?.video?.trim()
+    if (!raw) continue
+    const src = raw.includes("<iframe") ? raw.match(/src="([^"]+)"/)?.[1] : raw
+    const videoId = parseYouTubeVideoId(src ? src.replace(/&amp;/g, "&") : null)
+    if (!videoId || seen.has(videoId)) continue
+    seen.add(videoId)
+    const iframeTitle = raw.match(/title="([^"]*)"/)?.[1]
+    videos.push({ videoId, title: item.titre?.trim() || (iframeTitle ? decodeXml(iframeTitle) : "") })
+  }
+  return videos
+}

@@ -431,6 +431,10 @@ export interface ArchivePageTitles {
   };
   email?: string;
   affichage_de_la_topbar?: boolean;
+  reseaux_sociaux?: Array<{
+    reseau_social_url?: string;
+    icone?: { url?: string; alt?: string } | false;
+  }>;
 }
 
 export interface HomePageData {
