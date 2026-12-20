@@ -1,6 +1,7 @@
 export const revalidate = 60
 
 
+import { DEFAULT_OG_IMAGE } from "@/lib/seo"
 import { notFound } from "next/navigation"
 import Image from "next/image"
 import Link from "next/link"
@@ -281,13 +282,13 @@ export async function generateMetadata(props: EventPageProps) {
               alt: featuredImage.alt_text || eventTitle,
             },
           ]
-        : undefined,
+        : [DEFAULT_OG_IMAGE],
     },
     twitter: {
       card: "summary_large_image",
       title: eventTitle,
       description,
-      images: featuredImage ? [featuredImage.source_url] : undefined,
+      images: [featuredImage ? featuredImage.source_url : DEFAULT_OG_IMAGE.url],
     },
     ...(eventLocation && {
       other: {

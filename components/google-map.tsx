@@ -44,11 +44,13 @@ export function GoogleMap({ groups }: GoogleMapProps) {
   }, [])
 
   return (
-    <div ref={containerRef} className="h-full w-full">
+    // Le conteneur garde toujours la taille de son parent : rien ne bouge
+    // entre l'espace réservé, le chargement et la carte (pas de décalage CLS).
+    <div ref={containerRef} className="relative h-full w-full">
       {isVisible ? (
         <GoogleMapInner groups={groups} />
       ) : (
-        <div className="h-full w-full flex items-center justify-center bg-muted rounded-lg" style={{ minHeight: "400px" }}>
+        <div className="absolute inset-0 flex items-center justify-center bg-muted rounded-lg">
           <p className="text-muted-foreground">Carte des groupes locaux</p>
         </div>
       )}
@@ -265,7 +267,7 @@ function GoogleMapInner({ groups }: GoogleMapProps) {
 
   if (error) {
     return (
-      <div className="h-full w-full flex items-center justify-center bg-muted rounded-lg">
+      <div className="absolute inset-0 flex items-center justify-center bg-muted rounded-lg">
         <div className="text-center space-y-4">
           <div className="w-16 h-16 mx-auto bg-primary/10 rounded-full flex items-center justify-center">
             <svg className="w-8 h-8 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -297,20 +299,15 @@ function GoogleMapInner({ groups }: GoogleMapProps) {
 
   if (!isLoaded) {
     return (
-      <div className="h-full w-full flex items-center justify-center bg-muted rounded-lg animate-pulse">
+      <div className="absolute inset-0 flex items-center justify-center bg-muted rounded-lg animate-pulse">
         <p className="text-muted-foreground">Chargement de la carte...</p>
       </div>
     )
   }
 
   return (
-    <div className="h-full w-full">
-      {process.env.NODE_ENV === "development" && (
-        <div className="mb-2 text-xs text-muted-foreground">
-          Debug: {groups.length} groupes, API chargée: {isLoaded ? "Oui" : "Non"}
-        </div>
-      )}
-      <div ref={mapRef} className="h-full w-full rounded-lg" style={{ minHeight: "400px" }} />
+    <div className="absolute inset-0">
+      <div ref={mapRef} className="h-full w-full rounded-lg" />
     </div>
   )
 }

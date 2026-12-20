@@ -77,7 +77,7 @@ export function ArticleCard({ post, featured = false }: ArticleCardProps) {
             </div>
 
             <h3
-              className={`font-black leading-tight group-hover:text-[#E73628] transition-colors uppercase ${featured ? "text-2xl md:text-3xl" : "text-lg"}`}
+              className={`font-black leading-tight group-hover:text-[#DE3224] transition-colors uppercase ${featured ? "text-2xl md:text-3xl" : "text-lg"}`}
               style={{ fontFamily: "Raleway, sans-serif" }}
             >
               {decodeHtmlEntities(post.title.rendered)}

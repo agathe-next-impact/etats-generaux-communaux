@@ -47,11 +47,11 @@ export default function ResourcePageClient({ resource }: ResourcePageClientProps
   const getResourceColor = (type: string) => {
     switch (type) {
       case "video":
-        return "bg-[#E73628]/10 text-[#E73628] border-[#E73628]"
+        return "bg-[#E73628]/10 text-[#DE3224] border-[#E73628]"
       case "document":
         return "bg-[#F4E63C]/10 text-[#44843F] border-[#F4E63C]"
       default:
-        return "bg-[#4AAD33]/10 text-[#4AAD33] border-[#4AAD33]"
+        return "bg-[#4AAD33]/10 text-[#2F7D20] border-[#4AAD33]"
     }
   }
 
@@ -126,7 +126,7 @@ export default function ResourcePageClient({ resource }: ResourcePageClientProps
                   {title}
                 </Highlighter>
               </h1>
-              <Badge variant="outline" className="mb-4 border-[#E73628] text-[#E73628]">
+              <Badge variant="outline" className="mb-4 border-[#E73628] text-[#DE3224]">
                 {resourceType.toUpperCase()}
               </Badge>
               {description && <p className="text-lg text-muted-foreground leading-relaxed">{description}</p>}

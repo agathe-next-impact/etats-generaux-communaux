@@ -58,11 +58,12 @@ async function BlogContent({ searchParams }: { searchParams: Awaited<BlogPagePro
 
       {posts.length === 0 ? (
         <div className="text-center py-12">
-          <h3 className="text-lg font-semibold text-foreground mb-2">Aucun article trouvé</h3>
+          <h2 className="text-lg font-semibold text-foreground mb-2">Aucun article trouvé</h2>
           <p className="text-muted-foreground">Essayez de modifier vos critères de recherche ou de navigation.</p>
         </div>
       ) : (
         <>
+          <h2 className="sr-only">Liste des articles</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {posts.map((post) => (
               <ArticleCard key={post.id} post={post} />
@@ -80,6 +81,7 @@ export const metadata = {
   title: "Actualités",
   description:
     "Explorez nos analyses, témoignages et réflexions sur la conversion écologique et sociale, l'engagement collectif et les mouvements citoyens.",
+  alternates: { canonical: "/blog" },
 }
 
 async function BlogHeader() {

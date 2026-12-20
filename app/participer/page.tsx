@@ -9,7 +9,8 @@ import Image from "next/image"
 export const metadata = {
   title: "Participer",
   description:
-    "Rejoignez le mouvement des États Généraux de la Conversion. Contactez-nous pour participer à nos actions citoyennes et contribuer à la transition écologique et sociale.",
+    "Rejoignez les États généraux communaux : contactez-nous pour participer aux actions citoyennes et lancer une démarche dans votre commune.",
+  alternates: { canonical: "/participer" },
 }
 
 export default async function ParticiperPage() {

@@ -1,6 +1,7 @@
 export const revalidate = 60
 
 
+import { DEFAULT_OG_IMAGE } from "@/lib/seo"
 import { Suspense } from "react"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
@@ -21,7 +22,9 @@ export const metadata = {
     description:
       "Découvrez les groupes locaux de notre réseau partout en France. Rejoignez une communauté engagée près de chez vous.",
     type: "website",
+    images: [DEFAULT_OG_IMAGE],
   },
+  alternates: { canonical: "/groupes-locaux" },
 }
 
 async function LocalGroupsMap() {
@@ -54,6 +57,7 @@ async function LocalGroupsMap() {
       </div>
 
       {/* Groups List */}
+      <h2 className="sr-only">Liste des groupes locaux</h2>
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {groups.map((group, index) => (
           <Card
@@ -119,18 +123,26 @@ async function LocalGroupsMap() {
               {/* Actions */}
               <div className="flex items-start gap-2 pt-2">
                 {group.acf?.site_web && (
-                    <Button size="sm" className="flex items-end">
-                      <Link href={group.acf.site_web} target="_blank" rel="noopener noreferrer">
-                        <Globe className="h-12 w-12 mr-1" />
+                    <Button size="sm" asChild>
+                      <Link
+                        href={group.acf.site_web}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label={`Site web du groupe ${group.acf?.nom_de_groupe || group.title.rendered} (nouvel onglet)`}
+                      >
+                        <Globe className="h-5 w-5" aria-hidden="true" />
                       </Link>
                     </Button>
                 )}
 
                 {group.acf?.email_de_contact && (
-                    <Button size="sm" className="flex items-end">
-                      <Link href={`mailto:${group.acf.email_de_contact}`}>
-                        <Mail className="h-12 w-12 mr-1" />
-                      </Link>
+                    <Button size="sm" asChild>
+                      <a
+                        href={`mailto:${group.acf.email_de_contact}`}
+                        aria-label={`Écrire au groupe ${group.acf?.nom_de_groupe || group.title.rendered}`}
+                      >
+                        <Mail className="h-5 w-5" aria-hidden="true" />
+                      </a>
                     </Button>
                 )}
               </div>

@@ -81,9 +81,10 @@ export function BlogFilters({ categories, totalPosts }: BlogFiltersProps) {
           type="submit"
           size="sm"
           variant="ghost"
+          aria-label="Rechercher"
           className="absolute right-1 top-1/2 -translate-y-1/2 h-8 w-8 p-0 hover:bg-[#E73628]/10"
         >
-          <Search className="h-4 w-4 text-[#E73628]" />
+          <Search className="h-4 w-4 text-[#DE3224]" aria-hidden="true" />
         </Button>
       </form>
 
@@ -104,7 +105,7 @@ export function BlogFilters({ categories, totalPosts }: BlogFiltersProps) {
           variant="outline"
           size="sm"
           onClick={() => setIsFiltersOpen(!isFiltersOpen)}
-          className="md:hidden border-[#E73628] text-[#E73628] hover:bg-[#E73628]/10"
+          className="md:hidden border-[#E73628] text-[#DE3224] hover:bg-[#E73628]/10"
         >
           <Filter className="h-4 w-4 mr-2" />
           Filtres
@@ -152,7 +153,7 @@ export function BlogFilters({ categories, totalPosts }: BlogFiltersProps) {
               variant="outline"
               size="sm"
               onClick={clearFilters}
-              className="flex items-center gap-2 bg-transparent border-[#E73628] text-[#E73628] hover:bg-[#E73628]/10"
+              className="flex items-center gap-2 bg-transparent border-[#E73628] text-[#DE3224] hover:bg-[#E73628]/10"
             >
               <X className="h-4 w-4" />
               Effacer

@@ -1,5 +1,12 @@
 export const revalidate = 60
 
+export const metadata = {
+  title: "Ressources",
+  description:
+    "Guides, chartes, kits et documents des États généraux communaux à télécharger pour organiser une démarche citoyenne dans votre commune.",
+  alternates: { canonical: "/ressources" },
+}
+
 
 
 import { Suspense } from "react"

@@ -45,9 +45,9 @@ export function ResourceCard({ resource }: ResourceCardProps) {
   const getResourceColor = (type: string) => {
     switch (type) {
       case "video":
-        return "bg-[#E73628]/10 text-[#E73628] border-[#E73628]"
+        return "bg-[#E73628]/10 text-[#DE3224] border-[#E73628]"
       case "document":
-        return "bg-[#4AAD33]/10 text-[#4AAD33] border-[#4AAD33]"
+        return "bg-[#4AAD33]/10 text-[#2F7D20] border-[#4AAD33]"
       default:
         return "bg-[#F4E63C]/10 text-black border-[#F4E63C]"
     }
@@ -122,7 +122,7 @@ export function ResourceCard({ resource }: ResourceCardProps) {
           <div className="flex-1 min-w-0">
             <Link href={`/ressources/${resource.acf?.slug ?? resource.id}`}>
               <h3
-                className="font-black text-lg leading-tight transition-colors mb-2 uppercase hover:text-[#E73628]"
+                className="font-black text-lg leading-tight transition-colors mb-2 uppercase hover:text-[#DE3224]"
                 style={{ fontFamily: "Raleway, sans-serif" }}
               >
                 {decodeHtmlEntities(title)}
@@ -183,7 +183,7 @@ export function ResourceCard({ resource }: ResourceCardProps) {
             asChild
             variant="outline"
             size="sm"
-            className="text-[#E73628] hover:bg-[#DE3224] hover:text-white flex items-center justify-center"
+            className="text-[#DE3224] hover:bg-[#DE3224] hover:text-white flex items-center justify-center"
           >
             <Link
               href={`/ressources/${resource.acf?.slug ?? resource.id}`}

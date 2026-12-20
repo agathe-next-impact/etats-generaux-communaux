@@ -73,7 +73,7 @@ export function ArticlesCarousel({ posts }: ArticlesCarouselProps) {
                 )}
               </div>
 
-              <h3 className="text-xl font-bold leading-tight group-hover:text-[#E73628] transition-colors line-clamp-2">
+              <h3 className="text-xl font-bold leading-tight group-hover:text-[#DE3224] transition-colors line-clamp-2">
                 {decodeHtmlEntities(currentPost.title.rendered)}
               </h3>
 
@@ -92,7 +92,7 @@ export function ArticlesCarousel({ posts }: ArticlesCarouselProps) {
             size="icon"
             onClick={prevSlide}
             aria-label="Article précédent"
-            className="h-10 w-10 border-[#E73628] text-[#E73628] hover:bg-[#DE3224] hover:text-white bg-transparent"
+            className="h-10 w-10 border-[#E73628] text-[#DE3224] hover:bg-[#DE3224] hover:text-white bg-transparent"
           >
             <ChevronLeft className="h-4 w-4" />
           </Button>
@@ -116,7 +116,7 @@ export function ArticlesCarousel({ posts }: ArticlesCarouselProps) {
             size="icon"
             onClick={nextSlide}
             aria-label="Article suivant"
-            className="h-10 w-10 border-[#E73628] text-[#E73628] hover:bg-[#DE3224] hover:text-white bg-transparent"
+            className="h-10 w-10 border-[#E73628] text-[#DE3224] hover:bg-[#DE3224] hover:text-white bg-transparent"
           >
             <ChevronRight className="h-4 w-4" />
           </Button>

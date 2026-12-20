@@ -1,3 +1,4 @@
+import { DEFAULT_OG_IMAGE } from "@/lib/seo"
 import type React from "react"
 import type { Metadata } from "next"
 import localFont from "next/font/local"
@@ -32,7 +33,7 @@ export const metadata: Metadata = {
     template: "%s | Les états généraux communaux",
   },
   description:
-    "Les États Généraux Communaux (EGC) : un mouvement citoyen qui porte la voix des territoires. Découvrez nos doléances, participez aux événements locaux, rejoignez les groupes citoyens et accédez à nos ressources pour construire ensemble un avenir démocratique et solidaire.",
+    "Les États généraux communaux : un mouvement citoyen pour la démocratie locale. Assemblées citoyennes, groupes locaux, événements et ressources.",
   keywords: [
     "États Généraux Communaux",
     "EGC",
@@ -66,12 +67,7 @@ export const metadata: Metadata = {
     description:
       "Un mouvement citoyen qui porte la voix des territoires. Découvrez nos doléances, participez aux événements locaux, rejoignez les groupes citoyens et accédez à nos ressources pour construire ensemble un avenir démocratique et solidaire.",
     images: [
-      {
-        url: "/images/logo-egc.png",
-        width: 1200,
-        height: 630,
-        alt: "Les états généraux communaux",
-      },
+      DEFAULT_OG_IMAGE,
     ],
   },
   twitter: {

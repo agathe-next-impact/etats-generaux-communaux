@@ -91,7 +91,7 @@ export function EventsCarousel({ events }: EventsCarouselProps) {
               </div>
 
               {/* Title */}
-              <h3 className="text-lg font-bold leading-tight group-hover:text-[#E73628] transition-colors line-clamp-2">
+              <h3 className="text-lg font-bold leading-tight group-hover:text-[#DE3224] transition-colors line-clamp-2">
                 {currentEvent.title.rendered}
               </h3>
 
@@ -133,7 +133,7 @@ export function EventsCarousel({ events }: EventsCarouselProps) {
             size="icon"
             onClick={prevSlide}
             aria-label="Événement précédent"
-            className="h-10 w-10 border-[#E73628] text-[#E73628] hover:bg-[#DE3224] hover:text-white bg-transparent"
+            className="h-10 w-10 border-[#E73628] text-[#DE3224] hover:bg-[#DE3224] hover:text-white bg-transparent"
           >
             <ChevronLeft className="h-4 w-4" />
           </Button>
@@ -157,7 +157,7 @@ export function EventsCarousel({ events }: EventsCarouselProps) {
             size="icon"
             onClick={nextSlide}
             aria-label="Événement suivant"
-            className="h-10 w-10 border-[#E73628] text-[#E73628] hover:bg-[#DE3224] hover:text-white bg-transparent"
+            className="h-10 w-10 border-[#E73628] text-[#DE3224] hover:bg-[#DE3224] hover:text-white bg-transparent"
           >
             <ChevronRight className="h-4 w-4" />
           </Button>

@@ -33,7 +33,7 @@ export function ResourceSearchBar({ onSearch, totalResources }: ResourceSearchBa
           variant="ghost"
           className="absolute right-1 top-1/2 -translate-y-1/2 h-8 w-8 p-0 hover:bg-[#F4E63C]/20"
         >
-          <Search className="h-4 w-4 text-[#E73628]" />
+          <Search className="h-4 w-4 text-[#DE3224]" />
         </Button>
       </form>
       <div className="flex items-center gap-2">

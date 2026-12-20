@@ -15,4 +15,5 @@ export const metadata = {
   title: "Les Doléances",
   description:
     "Découvrez les axes de réflexion et les propositions citoyennes pour construire ensemble un avenir durable et solidaire.",
+  alternates: { canonical: "/les-doleances" },
 }

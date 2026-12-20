@@ -112,11 +112,11 @@ export function GlobalSearch({ isOpen, onClose }: GlobalSearchProps) {
 
   const getResultIcon = (result: SearchResult) => {
     if (result.type === "article") {
-      return <FileText className="h-4 w-4 text-[#E73628]" />
+      return <FileText className="h-4 w-4 text-[#DE3224]" />
     } else if (result.type === "event") {
       return <Calendar className="h-4 w-4 text-[#F4E63C]" />
     } else {
-      return <Download className="h-4 w-4 text-[#4AAD33]" />
+      return <Download className="h-4 w-4 text-[#2F7D20]" />
     }
   }
 
@@ -133,9 +133,9 @@ export function GlobalSearch({ isOpen, onClose }: GlobalSearchProps) {
   }
 
   const getResultBadgeColor = (result: SearchResult) => {
-    if (result.type === "article") return "bg-[#E73628]/10 text-[#E73628] border-[#E73628]"
+    if (result.type === "article") return "bg-[#E73628]/10 text-[#DE3224] border-[#E73628]"
     if (result.type === "event") return "bg-[#F4E63C]/10 text-[#F4E63C] border-[#F4E63C]"
-    return "bg-[#4AAD33]/10 text-[#4AAD33] border-[#4AAD33]"
+    return "bg-[#4AAD33]/10 text-[#2F7D20] border-[#4AAD33]"
   }
 
   if (!isOpen) return null
@@ -146,7 +146,7 @@ export function GlobalSearch({ isOpen, onClose }: GlobalSearchProps) {
         <Card className="shadow-2xl border-2 border-[#E73628]">
           <CardContent className="p-0">
             <div className="flex items-center gap-3 p-4 border-b border-[#E73628]">
-              <Search className="h-5 w-5 text-[#E73628]" />
+              <Search className="h-5 w-5 text-[#DE3224]" />
               <Input
                 ref={inputRef}
                 value={query}
@@ -238,7 +238,7 @@ export function GlobalSearch({ isOpen, onClose }: GlobalSearchProps) {
                   <p className="text-muted-foreground mb-2">Aucun résultat trouvé</p>
                   <p className="text-sm text-muted-foreground">
                     Essayez avec d'autres mots-clés ou parcourez nos{" "}
-                    <Link href="/blog" onClick={onClose} className="text-[#E73628] hover:underline font-medium">
+                    <Link href="/blog" onClick={onClose} className="text-[#DE3224] hover:underline font-medium">
                       articles
                     </Link>
                     ,{" "}
@@ -246,7 +246,7 @@ export function GlobalSearch({ isOpen, onClose }: GlobalSearchProps) {
                       événements
                     </Link>{" "}
                     et{" "}
-                    <Link href="/ressources" onClick={onClose} className="text-[#4AAD33] hover:underline font-medium">
+                    <Link href="/ressources" onClick={onClose} className="text-[#2F7D20] hover:underline font-medium">
                       ressources
                     </Link>
                   </p>
@@ -255,16 +255,16 @@ export function GlobalSearch({ isOpen, onClose }: GlobalSearchProps) {
                 <div className="p-8 text-center">
                   <p className="text-muted-foreground mb-4">Commencez à taper pour rechercher</p>
                   <div className="flex flex-wrap gap-2 justify-center">
-                    <Badge variant="outline" className="text-xs bg-[#E73628]/10 text-[#E73628] border-[#E73628]">
+                    <Badge variant="outline" className="text-xs bg-[#E73628]/10 text-[#DE3224] border-[#E73628]">
                       engagement
                     </Badge>
                     <Badge variant="outline" className="text-xs bg-[#F4E63C]/10 text-[#F4E63C] border-[#F4E63C]">
                       action collective
                     </Badge>
-                    <Badge variant="outline" className="text-xs bg-[#4AAD33]/10 text-[#4AAD33] border-[#4AAD33]">
+                    <Badge variant="outline" className="text-xs bg-[#4AAD33]/10 text-[#2F7D20] border-[#4AAD33]">
                       mouvement social
                     </Badge>
-                    <Badge variant="outline" className="text-xs bg-[#E73628]/10 text-[#E73628] border-[#E73628]">
+                    <Badge variant="outline" className="text-xs bg-[#E73628]/10 text-[#DE3224] border-[#E73628]">
                       guide
                     </Badge>
                   </div>

@@ -1,5 +1,9 @@
 export const revalidate = 60
 
+export const metadata = {
+  alternates: { canonical: "/" },
+}
+
 
 import { Fragment, Suspense } from "react"
 import { Button } from "@/components/ui/button"

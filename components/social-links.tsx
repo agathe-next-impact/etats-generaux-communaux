@@ -39,7 +39,7 @@ const SocialLinks: React.FC = () => {
             target="_blank"
             rel="noopener noreferrer"
             aria-label={item.icone?.alt || `Réseau social ${idx + 1}`}
-            className="text-gray-500 hover:text-[#E73628] transition-colors"
+            className="text-gray-500 hover:text-[#DE3224] transition-colors"
           >
             {item.icone?.url ? (
               <Image src={item.icone.url} alt={item.icone.alt || ''} width={20} height={20} className="w-5 h-5 object-contain" />

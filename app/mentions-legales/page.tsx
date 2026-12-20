@@ -1,5 +1,11 @@
 export const revalidate = 60
 
+export const metadata = {
+  title: "Mentions légales",
+  description: "Mentions légales du site des États généraux communaux.",
+  alternates: { canonical: "/mentions-legales" },
+}
+
 interface PageProps {
     params: Promise<{ slug: string }>;
     searchParams: Promise<{

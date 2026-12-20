@@ -84,7 +84,7 @@ function SearchPageContent() {
     if (result.type === "article") {
       return <FileText className="h-5 w-5 text-primary" />
     } else if (result.type === "event") {
-      return <Calendar className="h-5 w-5 text-[#4AAD33]" />
+      return <Calendar className="h-5 w-5 text-[#2F7D20]" />
     } else {
       switch (result.fileType) {
         case "video":
@@ -272,11 +272,11 @@ function SearchPageContent() {
                                         </Badge>
                                       )}
                                     </div>
-                                    <h3 className="text-xl font-black text-foreground group-hover:text-[#E73628] transition-colors mb-2 font-[family-name:var(--font-raleway)] uppercase">
+                                    <h3 className="text-xl font-black text-foreground group-hover:text-[#DE3224] transition-colors mb-2 font-[family-name:var(--font-raleway)] uppercase">
                                       {result.title}
                                     </h3>
                                   </div>
-                                  <ArrowRight className="h-5 w-5 text-muted-foreground group-hover:text-[#E73628] group-hover:translate-x-1 transition-all flex-shrink-0" />
+                                  <ArrowRight className="h-5 w-5 text-muted-foreground group-hover:text-[#DE3224] group-hover:translate-x-1 transition-all flex-shrink-0" />
                                 </div>
 
                                 <p className="text-muted-foreground mb-3 line-clamp-2">{result.excerpt}</p>

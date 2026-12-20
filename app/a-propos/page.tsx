@@ -384,5 +384,6 @@ export default async function AboutPage() {
 export const metadata = {
   title: "À propos",
   description:
-    "Découvrez les fondateurs et partenaires des États Généraux de la Conversion écologique et sociale, un mouvement citoyen pour construire ensemble un avenir durable.",
+    "Découvrez les fondateurs et les partenaires des États généraux communaux, un mouvement citoyen pour faire vivre la démocratie locale.",
+  alternates: { canonical: "/a-propos" },
 }

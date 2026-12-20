@@ -7,6 +7,7 @@ interface PageProps {
   }>;
 }
 
+import { DEFAULT_OG_IMAGE } from "@/lib/seo"
 import { notFound } from "next/navigation"
 import { getResource, stripHtml } from "@/lib/wordpress"
 import ResourcePageClient from "./resource-client"
@@ -64,13 +65,13 @@ export async function generateMetadata(props: ResourcePageProps) {
               alt: featuredImage.alt_text || resource.title.rendered,
             },
           ]
-        : undefined,
+        : [DEFAULT_OG_IMAGE],
     },
     twitter: {
       card: "summary_large_image",
       title: resource.title.rendered,
       description,
-      images: featuredImage ? [featuredImage.source_url] : undefined,
+      images: [featuredImage ? featuredImage.source_url : DEFAULT_OG_IMAGE.url],
     },
   }
 }

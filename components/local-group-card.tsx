@@ -71,11 +71,11 @@ export function LocalGroupCard({ group, index }: LocalGroupCardProps) {
           <div className="flex items-start gap-3">
             <div className="flex-shrink-0 mt-1">
               <div className="w-10 h-10 rounded-full flex items-center justify-center">
-                <MapPin className="w-5 h-5 text-[#E73628]" />
+                <MapPin className="w-5 h-5 text-[#DE3224]" />
               </div>
             </div>
             <div className="flex-1 min-w-0">
-              <h3 className="font-bold text-foreground mb-1 group-hover:text-[#E73628] transition-colors line-clamp-1">
+              <h3 className="font-bold text-foreground mb-1 group-hover:text-[#DE3224] transition-colors line-clamp-1">
                 {groupName}
               </h3>
               <p className="text-sm text-muted-foreground mb-2 flex items-center gap-1">

@@ -22,7 +22,7 @@ export function LatestNews({ posts, title, subtitle, button }: LatestNewsProps) 
   return (
     <section className="py-16 lg:py-24 bg-background">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between mb-12">
+        <div className="flex flex-col items-start gap-6 md:flex-row md:items-center md:justify-between mb-12">
           <div>
             <h2 className="text-3xl md:text-4xl font-extrabold text-foreground mb-4">
               {title ? (
@@ -72,15 +72,15 @@ export function LatestNews({ posts, title, subtitle, button }: LatestNewsProps) 
                       {categories.length > 0 && (
                         <>
                           <span className="text-muted-foreground">•</span>
-                          <span className="text-sm font-bold text-[#4AAD33] uppercase">{categories[0].name}</span>
+                          <span className="text-sm font-bold text-[#2F7D20] uppercase">{categories[0].name}</span>
                         </>
                       )}
                     </div>
-                    <h3 className="text-xl font-extrabold text-foreground mb-3 line-clamp-2 group-hover:text-[#E73628] transition-colors uppercase">
+                    <h3 className="text-xl font-extrabold text-foreground mb-3 line-clamp-2 group-hover:text-[#DE3224] transition-colors uppercase">
                       {decodeHtmlEntities(post.title.rendered)}
                     </h3>
                     <p className="text-muted-foreground line-clamp-3 leading-relaxed font-medium">{excerpt}</p>
-                    <div className="mt-4 flex items-center text-[#E73628] font-bold text-sm group-hover:gap-2 transition-all">
+                    <div className="mt-4 flex items-center text-[#DE3224] font-bold text-sm group-hover:gap-2 transition-all">
                       <span>Lire l'article</span>
                       <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
                     </div>

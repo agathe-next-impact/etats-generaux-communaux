@@ -72,15 +72,15 @@ export function Footer() {
               />
             </Link>
             <div className="ml-8">
-            <h3 className="font-bold text-sm uppercase tracking-wider font-[family-name:var(--font-raleway)]">Liens</h3>
+            <h2 className="font-bold text-sm uppercase tracking-wider font-[family-name:var(--font-raleway)]">Liens</h2>
             <div className="space-y-2">
-              <Link href="/les-egc" className="block text-sm hover:text-[#E73628] transition-colors">
+              <Link href="/les-egc" className="block text-sm hover:text-[#DE3224] transition-colors">
                 Les Etats Generaux Communaux
               </Link>
-              <Link href="https://lesdoleances.fr" className="block text-sm hover:text-[#E73628] transition-colors">
+              <Link href="https://lesdoleances.fr" className="block text-sm hover:text-[#DE3224] transition-colors">
                 Les Doléances
               </Link>
-              <Link href="https://www.localos.fr/" className="block text-sm hover:text-[#E73628] transition-colors">
+              <Link href="https://www.localos.fr/" className="block text-sm hover:text-[#DE3224] transition-colors">
                 Les Localos
               </Link>
             </div>
@@ -98,16 +98,16 @@ export function Footer() {
             />
             <div className="ml-8">
             <div className="space-y-2">
-              <Link href="/mentions-legales" className="block text-sm hover:text-[#E73628] transition-colors">
+              <Link href="/mentions-legales" className="block text-sm hover:text-[#DE3224] transition-colors">
                 Mentions légales
               </Link>
-              <Link href="/politique-confidentialite" className="block text-sm hover:text-[#E73628] transition-colors">
+              <Link href="/politique-confidentialite" className="block text-sm hover:text-[#DE3224] transition-colors">
                 Politique de confidentialité
               </Link>
-              <Link href="/politique-cookies" className="block text-sm hover:text-[#E73628] transition-colors">
+              <Link href="/politique-cookies" className="block text-sm hover:text-[#DE3224] transition-colors">
                 Politique de cookies
               </Link>
-              <CookieSettingsButton className="block text-left text-sm hover:text-[#E73628] transition-colors" />
+              <CookieSettingsButton className="block text-left text-sm hover:text-[#DE3224] transition-colors" />
             </div>
             </div>
           </div>
@@ -127,7 +127,7 @@ export function Footer() {
             <p className="text-sm text-black/80">© 2025 Les Etats Généraux Communaux.</p>
             <div className="flex items-center space-x-4 text-sm">
               Réalisé par
-              <Link href="https://next-impact.digital" className="hover:text-[#E73628] transition-colors">
+              <Link href="https://next-impact.digital" className="hover:text-[#DE3224] transition-colors">
                 &nbsp;Next Impact
               </Link>
             </div>

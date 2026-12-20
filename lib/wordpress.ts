@@ -670,33 +670,44 @@ export async function getPosts(params?: {
   }
 }
 
+/**
+ * Récupère un contenu unique (article, événement, ressource).
+ * Une erreur serveur passagère (WP Engine renvoie parfois des 500) est retentée
+ * une fois, puis remontée : Next conserve alors la version déjà en cache au lieu
+ * de publier un 404. Seule une absence réelle (404) renvoie null.
+ */
+async function fetchDetail(url: string): Promise<Response | null> {
+  const init = {
+    next: { revalidate: 60 },
+    headers: { Accept: "application/json" },
+  };
+  let response: Response | null = null;
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      response = await fetch(url, init);
+      if (response.status < 500) break;
+    } catch (error) {
+      if (attempt === 1) throw error;
+    }
+    await new Promise((resolve) => setTimeout(resolve, 500));
+  }
+  if (!response) throw new Error(`WordPress injoignable : ${url}`);
+  if (response.status === 404) return null;
+  if (!response.ok) {
+    throw new Error(`WordPress a répondu ${response.status} pour ${url}`);
+  }
+  return response;
+}
+
 export async function getPost(slug: string): Promise<WordPressPost | null> {
   const preview = await getPreviewContent("post", { slug })
   if (preview) return preview as unknown as WordPressPost
-  try {
-    const response = await fetch(
-      `${WP_API_URL}/posts?slug=${encodeSlug(slug)}&_embed=true`,
-      {
-        next: { revalidate: 60 },
-        headers: {
-          Accept: "application/json",
-          "Content-Type": "application/json",
-        },
-      },
-    );
-
-    if (!response.ok) {
-      throw new Error(
-        `Failed to fetch post: ${response.status} ${response.statusText}`,
-      );
-    }
-
-    const posts = await validateJsonResponse(response);
-    return Array.isArray(posts) && posts.length > 0 ? posts[0] : null;
-  } catch (error) {
-    console.error("Error fetching WordPress post:", error);
-    return null;
-  }
+  const response = await fetchDetail(
+    `${WP_API_URL}/posts?slug=${encodeSlug(slug)}&_embed=true`,
+  );
+  if (!response) return null;
+  const posts = await validateJsonResponse(response);
+  return Array.isArray(posts) && posts.length > 0 ? posts[0] : null;
 }
 
 export async function getCategories(): Promise<WordPressCategory[]> {
@@ -1002,30 +1013,12 @@ export const getEventTypes = getEventCategories;
 export async function getEvent(slug: string): Promise<WordPressEvent | null> {
   const preview = await getPreviewContent("evenement", { slug })
   if (preview) return preview as unknown as WordPressEvent
-  try {
-    const response = await fetch(
-      `${WP_API_URL}/evenement?slug=${encodeSlug(slug)}&_embed=true&acf_format=standard`,
-      {
-        next: { revalidate: 60 },
-        headers: {
-          Accept: "application/json",
-          "Content-Type": "application/json",
-        },
-      },
-    );
-
-    if (!response.ok) {
-      throw new Error(
-        `Failed to fetch event: ${response.status} ${response.statusText}`,
-      );
-    }
-
-    const events = await validateJsonResponse(response);
-    return Array.isArray(events) && events.length > 0 ? events[0] : null;
-  } catch (error) {
-    console.error("Error fetching WordPress event:", error);
-    return null;
-  }
+  const response = await fetchDetail(
+    `${WP_API_URL}/evenement?slug=${encodeSlug(slug)}&_embed=true&acf_format=standard`,
+  );
+  if (!response) return null;
+  const events = await validateJsonResponse(response);
+  return Array.isArray(events) && events.length > 0 ? events[0] : null;
 }
 
 export async function getResource(
@@ -1033,61 +1026,17 @@ export async function getResource(
 ): Promise<WordPressResource | null> {
   const preview = await getPreviewContent("ressource", { id: idOrSlug, slug: idOrSlug })
   if (preview) return preview as unknown as WordPressResource
-  try {
-    const isNumericId = /^\d+$/.test(idOrSlug);
-
-    let response: Response;
-
-    if (isNumericId) {
-      // Fetch by ID
-      response = await fetch(
-        `${WP_API_URL}/ressource/${idOrSlug}?_embed=true&acf_format=standard`,
-        {
-          next: { revalidate: 60 },
-          headers: {
-            Accept: "application/json",
-            "Content-Type": "application/json",
-          },
-        },
-      );
-    } else {
-      // Fetch by slug
-      response = await fetch(
-        `${WP_API_URL}/ressource?slug=${encodeSlug(idOrSlug)}&_embed=true&acf_format=standard`,
-        {
-          next: { revalidate: 60 },
-          headers: {
-            Accept: "application/json",
-            "Content-Type": "application/json",
-          },
-        },
-      );
-    }
-
-    if (!response.ok) {
-      console.error(
-        `[v0] Failed to fetch resource: ${response.status} ${response.statusText}`,
-      );
-      throw new Error(
-        `Failed to fetch resource: ${response.status} ${response.statusText}`,
-      );
-    }
-
-    if (isNumericId) {
-      // When fetching by ID, the response is a single object
-      const resource = await validateJsonResponse(response);
-      return resource;
-    } else {
-      // When fetching by slug, the response is an array
-      const resources = await validateJsonResponse(response);
-      return Array.isArray(resources) && resources.length > 0
-        ? resources[0]
-        : null;
-    }
-  } catch (error) {
-    console.error("[v0] Error fetching WordPress resource:", error);
-    return null;
-  }
+  const isNumericId = /^\d+$/.test(idOrSlug);
+  const response = await fetchDetail(
+    isNumericId
+      ? `${WP_API_URL}/ressource/${idOrSlug}?_embed=true&acf_format=standard`
+      : `${WP_API_URL}/ressource?slug=${encodeSlug(idOrSlug)}&_embed=true&acf_format=standard`,
+  );
+  if (!response) return null;
+  const data = await validateJsonResponse(response);
+  // Par identifiant : un objet ; par slug : un tableau
+  if (isNumericId) return data;
+  return Array.isArray(data) && data.length > 0 ? data[0] : null;
 }
 
 export async function getPageBySlug(slug: string): Promise<any | null> {

@@ -158,7 +158,7 @@ export function VerticalTimeline({ links, title, subtitle }: VerticalTimelinePro
 
                         {/* Arrow indicator */}
                         <svg
-                          className="w-6 h-6 text-[#E73628] flex-shrink-0"
+                          className="w-6 h-6 text-[#DE3224] flex-shrink-0"
                           fill="none"
                           viewBox="0 0 24 24"
                           stroke="currentColor"
@@ -569,7 +569,7 @@ export function VerticalTimeline({ links, title, subtitle }: VerticalTimelinePro
                         <Link
                           href={link.lien.url}
                           target={link.lien.target || "_self"}
-                          className="mt-4 block text-center text-sm font-bold text-[#E73628] hover:text-[#E73628]/80 transition-colors py-2 px-4 border border-[#E73628] rounded-lg hover:bg-[#E73628]/5"
+                          className="mt-4 block text-center text-sm font-bold text-[#DE3224] hover:text-[#DE3224]/80 transition-colors py-2 px-4 border border-[#E73628] rounded-lg hover:bg-[#E73628]/5"
                         >
                           En savoir plus →
                         </Link>

@@ -1,5 +1,11 @@
 export const revalidate = 60
 
+export const metadata = {
+  title: "Politique de confidentialité",
+  description: "Comment les États généraux communaux collectent et protègent vos données personnelles.",
+  alternates: { canonical: "/politique-confidentialite" },
+}
+
 interface PageProps {
     params: Promise<{ slug: string }>;
     searchParams: Promise<{
@@ -15,7 +21,7 @@ import { sanitizeHtml } from "@/lib/sanitize"
 export default async function LegalNoticePage() {
     const legalNoticePageData = await getLegalNoticePageData("politique-confidentialite")
     const acf = legalNoticePageData?.acf?.contenu
-    const title = legalNoticePageData?.title.rendered || "Mentions légales"
+    const title = legalNoticePageData?.title.rendered || "Politique de confidentialité"
 
     return (
         <div className="min-h-screen bg-background pt-32 pb-12">

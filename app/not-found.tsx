@@ -12,7 +12,7 @@ export default function NotFound() {
   return (
     <section className="min-h-[70vh] flex items-center justify-center px-4 pt-32 pb-16">
       <div className="max-w-xl text-center space-y-6">
-        <p className="text-6xl font-black text-[#E73628]">404</p>
+        <p className="text-6xl font-black text-[#DE3224]">404</p>
         <h1 className="text-3xl md:text-4xl font-black uppercase">Page introuvable</h1>
         <p className="text-muted-foreground text-lg">
           La page que vous cherchez n'existe pas ou a été déplacée.

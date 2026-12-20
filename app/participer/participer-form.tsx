@@ -153,15 +153,15 @@ export function ParticiperForm() {
 
           {submitStatus === "success" && (
             <div className="flex items-center gap-2 p-4 bg-green-50 border-2 border-[#4AAD33] rounded-lg">
-              <CheckCircle2 className="h-5 w-5 text-[#4AAD33]" />
-              <p className="text-sm text-[#4AAD33] font-medium">Message envoyé avec succès !</p>
+              <CheckCircle2 className="h-5 w-5 text-[#2F7D20]" />
+              <p className="text-sm text-[#2F7D20] font-medium">Message envoyé avec succès !</p>
             </div>
           )}
 
           {submitStatus === "error" && (
             <div className="flex items-center gap-2 p-4 bg-red-50 border-2 border-[#E73628] rounded-lg">
-              <AlertCircle className="h-5 w-5 text-[#E73628]" />
-              <p className="text-sm text-[#E73628] font-medium">{errorMessage}</p>
+              <AlertCircle className="h-5 w-5 text-[#DE3224]" />
+              <p className="text-sm text-[#DE3224] font-medium">{errorMessage}</p>
             </div>
           )}
 

@@ -47,7 +47,7 @@ export function MiniEventTimeline({ events }: MiniEventTimelineProps) {
                     <time dateTime={event.acf?.date || event.date}>{formattedDate}</time>
                   </div>
 
-                  <h3 className="font-bold text-sm leading-tight group-hover:text-[#E73628] transition-colors line-clamp-2">
+                  <h3 className="font-bold text-sm leading-tight group-hover:text-[#DE3224] transition-colors line-clamp-2">
                     {event.title.rendered}
                   </h3>
 

@@ -98,7 +98,7 @@ export default async function EventsPage() {
         />
 
         <div className="flex items-center gap-3 mb-4">
-          <Calendar className="h-8 w-8 text-[#E73628]" />
+          <Calendar className="h-8 w-8 text-[#DE3224]" />
           <h1 className="text-3xl font-black uppercase font-[family-name:var(--font-raleway)]">
             <Highlighter
               action="underline"

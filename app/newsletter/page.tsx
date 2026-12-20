@@ -7,7 +7,8 @@ import Image from "next/image"
 import Highlighter from "@/components/ui/highlighter"
 
 export const metadata = {
-  title: "Inscription à la Newsletter | États Généraux Communaux",
+  title: "Inscription à la newsletter",
+  alternates: { canonical: "/newsletter" },
   description:
     "Inscrivez-vous à notre newsletter pour recevoir les dernières actualités et informations sur les États Généraux Communaux.",
 }

@@ -21,6 +21,7 @@ export const metadata = {
   title: "Contact",
   description:
     "Contactez Les États Généraux Communaux. Envoyez-nous un email pour toute question ou pour rejoindre le mouvement.",
+  alternates: { canonical: "/contact" },
 }
 
 export default async function ContactPage({ params, searchParams }: PageProps) {
@@ -73,6 +74,7 @@ export default async function ContactPage({ params, searchParams }: PageProps) {
       </div>
 
       <div className="container mx-auto px-4 max-w-5xl relative z-10">
+        <h1 className="sr-only">Contacter les États généraux communaux</h1>
         {/* Animated Hero Section with Logo */}
         <AnimatedContactHero />
 
@@ -111,13 +113,13 @@ export default async function ContactPage({ params, searchParams }: PageProps) {
               </div>
 
               <div className="flex items-center justify-center gap-4 mb-4">
-                <Mail className="w-8 h-8 text-[#E73628]" />
+                <Mail className="w-8 h-8 text-[#DE3224]" />
                 <h3 className="text-2xl font-bold uppercase font-[family-name:var(--font-raleway)]">Email</h3>
               </div>
 
               <a
                 href={`mailto:${contactEmail}`}
-                className="text-xl md:text-2xl font-semibold text-[#4AAD33] hover:text-[#E73628] transition-colors duration-300 break-all"
+                className="text-xl md:text-2xl font-semibold text-[#2F7D20] hover:text-[#DE3224] transition-colors duration-300 break-all"
               >
                 {contactEmail}
               </a>

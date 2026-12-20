@@ -1,6 +1,7 @@
 export const revalidate = 60
 
 
+import { DEFAULT_OG_IMAGE } from "@/lib/seo"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
@@ -136,10 +137,12 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title: title,
     description,
+    alternates: { canonical: "/les-egc" },
     openGraph: {
       title: title,
       description,
       type: "website",
+      images: [DEFAULT_OG_IMAGE],
     },
   }
 }

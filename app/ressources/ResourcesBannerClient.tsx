@@ -148,15 +148,18 @@ export default function ResourcesBannerClient() {
         </div>
       ) : filteredResources.length === 0 ? (
         <div className="text-center py-12">
-          <h3 className="text-lg font-semibold text-foreground mb-2">Aucune ressource trouvée</h3>
+          <h2 className="text-lg font-semibold text-foreground mb-2">Aucune ressource trouvée</h2>
           <p className="text-muted-foreground">Essayez de modifier vos critères de recherche.</p>
         </div>
       ) : (
+        <>
+        <h2 className="sr-only">Liste des ressources</h2>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {filteredResources.map((resource) => (
             <ResourceCard key={resource.id} resource={resource} />
           ))}
         </div>
+        </>
       )}
     </div>
   );
