@@ -2,7 +2,7 @@
 /**
  * Plugin Name: EGC – Prévisualisation
  * Description: Fournit au site public (Next.js) le contenu non publié d'un article, d'une page ou d'un contenu personnalisé (titre, texte et champs ACF), pour le bouton « Prévisualiser ». Complète l'extension « Headless WordPress Preview », qui construit le lien.
- * Version: 1.0.0
+ * Version: 1.1.0
  * Author: Next Impact
  * License: GPL v2 or later
  *
@@ -21,6 +21,53 @@ function egc_preview_secret() {
     }
     return (string) get_option('headless_preview_secret', '');
 }
+
+/**
+ * Bouton « Prévisualiser » : WordPress ne crée pas de sauvegarde automatique quand seuls des
+ * champs ACF changent, et les valeurs saisies seraient perdues. On les enregistre donc à part,
+ * sous l'identifiant ACF « egc_preview_{ID} » (table des options), le temps de la prévisualisation.
+ */
+function egc_preview_acf_id($post_id) {
+    return 'egc_preview_' . (int) $post_id;
+}
+
+add_action('admin_init', function () {
+    if (($_POST['wp-preview'] ?? '') !== 'dopreview' || empty($_POST['acf']) || !function_exists('acf_save_post')) {
+        return;
+    }
+    $post_id = (int) ($_POST['post_ID'] ?? 0);
+    if (!$post_id || !current_user_can('edit_post', $post_id)) {
+        return;
+    }
+    if (!wp_verify_nonce($_POST['_wpnonce'] ?? '', 'update-post_' . $post_id)) {
+        return;
+    }
+    egc_preview_clear($post_id);
+    acf_save_post(egc_preview_acf_id($post_id), wp_unslash($_POST['acf']));
+    update_option('egc_preview_time_' . $post_id, time(), false);
+});
+
+/** Supprime les valeurs de prévisualisation d'un contenu. */
+function egc_preview_clear($post_id) {
+    global $wpdb;
+    $prefix = egc_preview_acf_id($post_id) . '_';
+    $wpdb->query($wpdb->prepare(
+        "DELETE FROM {$wpdb->options} WHERE option_name LIKE %s OR option_name LIKE %s",
+        $wpdb->esc_like($prefix) . '%',
+        $wpdb->esc_like('_' . $prefix) . '%'
+    ));
+    delete_option('egc_preview_time_' . $post_id);
+}
+
+// Enregistrement normal (publier, mettre à jour) : les valeurs de prévisualisation n'ont plus lieu d'être
+add_action('save_post', function ($post_id) {
+    if (wp_is_post_revision($post_id) || wp_is_post_autosave($post_id) || (($_POST['wp-preview'] ?? '') === 'dopreview')) {
+        return;
+    }
+    if (get_option('egc_preview_time_' . $post_id)) {
+        egc_preview_clear($post_id);
+    }
+});
 
 add_action('rest_api_init', function () {
     register_rest_route('egc/v1', '/preview/(?P<id>\d+)', [
@@ -52,10 +99,16 @@ function egc_preview_get(WP_REST_Request $request) {
         $source = $autosave;
     }
 
-    // Champs ACF : ACF enregistre les valeurs de prévisualisation sur la sauvegarde automatique
+    // Champs ACF : valeurs saisies au clic sur « Prévisualiser », sinon sauvegarde automatique, sinon contenu publié
     $acf = null;
     if (function_exists('get_fields')) {
-        $acf = $source->ID !== $post->ID ? get_fields($source->ID) : null;
+        $preview_time = (int) get_option('egc_preview_time_' . $post->ID);
+        if ($preview_time && $preview_time >= strtotime($post->post_modified_gmt . ' UTC')) {
+            $acf = get_fields(egc_preview_acf_id($post->ID));
+        }
+        if (empty($acf) && $source->ID !== $post->ID) {
+            $acf = get_fields($source->ID);
+        }
         if (empty($acf)) {
             $acf = get_fields($post->ID);
         }
