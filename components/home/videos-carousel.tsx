@@ -11,13 +11,14 @@ interface VideosCarouselProps {
   title: string
   subtitle?: string
   allVideosHref: string
+  allVideosLabel?: string
 }
 
 /**
  * Carrousel des vidéos sélectionnées dans WordPress. Pas de défilement automatique :
  * on change de vidéo avec les flèches ou les pastilles ; le lecteur YouTube ne se charge qu'au clic.
  */
-export function VideosCarousel({ videos, title, subtitle, allVideosHref }: VideosCarouselProps) {
+export function VideosCarousel({ videos, title, subtitle, allVideosHref, allVideosLabel = "Voir toutes nos vidéos" }: VideosCarouselProps) {
   const [index, setIndex] = useState(0)
   const count = videos.length
   const active = videos[index] ?? videos[0]
@@ -101,7 +102,7 @@ export function VideosCarousel({ videos, title, subtitle, allVideosHref }: Video
         href={allVideosHref}
         className="mt-auto pt-4 inline-flex items-center justify-center gap-1 self-center font-bold text-[#DE3224] hover:underline"
       >
-        Voir toutes nos vidéos
+        {allVideosLabel}
         <ArrowRight className="h-4 w-4" aria-hidden="true" />
       </Link>
     </section>

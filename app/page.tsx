@@ -1,7 +1,7 @@
 export const revalidate = 60
 
 
-import { Suspense } from "react"
+import { Fragment, Suspense } from "react"
 import { Button } from "@/components/ui/button"
 import { EventCard } from "@/components/event-card"
 import { LocalGroupCard } from "@/components/local-group-card"
@@ -16,10 +16,11 @@ import { LogosMarquee } from "@/components/logos-marquee"
 import { HomeIntro } from "@/components/home/home-intro"
 import { SocialFollow } from "@/components/home/social-follow"
 import { getSelectedYouTubeVideos, getYouTubeVideos } from "@/lib/embeds"
-// import { ElectionsMunicipalesSection } from "@/components/elections-municipales-section" // section masquée
+import { resolveHomeSections, type HomeSection, type SectionTexts } from "@/lib/home-sections"
+import { linkTargetProps } from "@/lib/links"
 import RessourcesBannerHomepage from "@/components/ressources-banner-homepage"
 
-async function UpcomingEvents() {
+async function UpcomingEvents({ texts }: { texts?: SectionTexts }) {
   const events = await getEvents()
 
   // Filter for upcoming events (events with future dates)
@@ -55,13 +56,21 @@ async function UpcomingEvents() {
                 iterations={1}
                 isView={true}
               >
-                Événements à venir
+                {texts?.title || "Événements à venir"}
               </Highlighter>
             </h2>
-            <p className="text-muted-foreground text-lg">Les prochains rendez-vous pour s'engager ensemble</p>
+            <p className="text-muted-foreground text-lg">
+              {texts?.subtitle || "Les prochains rendez-vous pour s'engager ensemble"}
+            </p>
           </div>
           <Button asChild>
-            <Link href="/evenements">Tous les événements</Link>
+            {texts?.button ? (
+              <Link href={texts.button.href} {...linkTargetProps(texts.button)}>
+                {texts.button.label}
+              </Link>
+            ) : (
+              <Link href="/evenements">Tous les événements</Link>
+            )}
           </Button>
         </div>
 
@@ -75,7 +84,13 @@ async function UpcomingEvents() {
   )
 }
 
-async function MapAndEventsSection({ acfData }: { acfData?: HomePageACF["section_groupes_evenements"] }) {
+async function MapAndEventsSection({
+  acfData,
+  texts,
+}: {
+  acfData?: HomePageACF["section_groupes_evenements"]
+  texts?: SectionTexts
+}) {
   const groups = await getLocalGroups()
 
   // Limit to 3 groups
@@ -104,11 +119,12 @@ async function MapAndEventsSection({ acfData }: { acfData?: HomePageACF["section
                   iterations={1}
                   isView={true}
                 >
-                  {acfData?.titre_groupes_locaux || "Les EGC près de chez vous"}
+                  {texts?.title || acfData?.titre_groupes_locaux || "Les EGC près de chez vous"}
                 </Highlighter>
               </h2>
               <p className="text-muted-foreground">
-                {acfData?.soustitre_groupes_locaux ||
+                {texts?.subtitle ||
+                  acfData?.soustitre_groupes_locaux ||
                   "Rejoignez un collectif existant ou lancez une Assemblée citoyenne communale dans votre commune."}
               </p>
             </div>
@@ -119,7 +135,13 @@ async function MapAndEventsSection({ acfData }: { acfData?: HomePageACF["section
             </div>
             <div className="mt-4 text-center">
               <Button size="sm" asChild>
-                <Link href="/groupes-locaux">Tous les collectifs</Link>
+                {texts?.button ? (
+                  <Link href={texts.button.href} {...linkTargetProps(texts.button)}>
+                    {texts.button.label}
+                  </Link>
+                ) : (
+                  <Link href="/groupes-locaux">Tous les collectifs</Link>
+                )}
               </Button>
             </div>
           </div>
@@ -129,14 +151,14 @@ async function MapAndEventsSection({ acfData }: { acfData?: HomePageACF["section
   )
 }
 
-async function LatestNewsSection() {
+async function LatestNewsSection({ texts }: { texts?: SectionTexts }) {
   const { posts } = await getPosts({ per_page: 3, orderby: "date", order: "desc" })
 
   if (posts.length === 0) {
     return null
   }
 
-  return <LatestNews posts={posts} />
+  return <LatestNews posts={posts} title={texts?.title} subtitle={texts?.subtitle} button={texts?.button} />
 }
 
 /** Vidéos du carrousel : la sélection faite dans WordPress, sinon les dernières vidéos de la chaîne. */
@@ -167,52 +189,63 @@ const mapFallback = (
 )
 
 /**
- * Ordre de l'accueil (note du 19 décembre 2026) :
- * 1. la démarche et le bouton pour organiser une ACC, avec les vidéos ;
- * 2. les ressources essentielles ;
- * 3. les partenaires, puis la carte des collectifs ;
- * 4. les actualités, les prochains rendez-vous et les réseaux sociaux.
+ * Accueil. L'ordre, la visibilité et les textes des sections se règlent dans WordPress
+ * (page Accueil, « Organisation des sections »). Ordre par défaut (note du 19 décembre 2026) :
+ * présentation et vidéos, ressources, partenaires, carte des collectifs, actualités,
+ * événements à venir, réseaux sociaux.
  */
 export default async function HomePage() {
   const [homePageData, archiveOptions] = await Promise.all([getHomePageData(), getArchivePageTitles()])
   const acf = homePageData?.acf
-  const videos = await getCarouselVideos(acf)
+  const sections = resolveHomeSections(acf?.sections_accueil)
+  const videos = sections.some((s) => s.id === "presentation") ? await getCarouselVideos(acf) : []
   // Le menu fixe mesure 66 px ; 150 px quand la barre supérieure est affichée
   const showTopbar = archiveOptions?.affichage_de_la_topbar === true
 
+  const renderSection = (section: HomeSection) => {
+    switch (section.id) {
+      case "presentation":
+        return <HomeIntro hero={acf?.section_hero} videosSection={acf?.section_videos} videos={videos} />
+      case "ressources":
+        return <RessourcesBannerHomepage selection={acf?.ressources_a_la_une} texts={section} />
+      case "partenaires":
+        return (
+          <Suspense fallback={null}>
+            <LogosMarquee title={section.title} />
+          </Suspense>
+        )
+      case "carte":
+        return (
+          <Suspense fallback={mapFallback}>
+            <MapAndEventsSection acfData={acf?.section_groupes_evenements} texts={section} />
+          </Suspense>
+        )
+      case "actualites":
+        return (
+          <Suspense fallback={null}>
+            <LatestNewsSection texts={section} />
+          </Suspense>
+        )
+      case "evenements":
+        return (
+          <Suspense fallback={null}>
+            <UpcomingEvents texts={section} />
+          </Suspense>
+        )
+      case "reseaux":
+        return (
+          <Suspense fallback={null}>
+            <SocialFollow texts={section} />
+          </Suspense>
+        )
+    }
+  }
+
   return (
     <div className={`min-h-screen ${showTopbar ? "pt-[150px]" : "pt-[66px]"}`}>
-      <HomeIntro hero={acf?.section_hero} videosSection={acf?.section_videos} videos={videos} />
-
-      <RessourcesBannerHomepage selection={acf?.ressources_a_la_une} />
-
-      {/* Section élections municipales : masquée. Pour la réafficher, importer ElectionsMunicipalesSection et décommenter.
-      {acf?.section_municipales && (
-        <Suspense>
-          <ElectionsMunicipalesSection acfData={acf.section_municipales} />
-        </Suspense>
-      )}
-      */}
-
-      <Suspense fallback={null}>
-        <LogosMarquee />
-      </Suspense>
-
-      <Suspense fallback={mapFallback}>
-        <MapAndEventsSection acfData={acf?.section_groupes_evenements} />
-      </Suspense>
-
-      <Suspense fallback={null}>
-        <LatestNewsSection />
-      </Suspense>
-
-      <Suspense fallback={null}>
-        <UpcomingEvents />
-      </Suspense>
-
-      <Suspense fallback={null}>
-        <SocialFollow />
-      </Suspense>
+      {sections.map((section) => (
+        <Fragment key={section.id}>{renderSection(section)}</Fragment>
+      ))}
     </div>
   )
 }

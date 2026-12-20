@@ -1,0 +1,103 @@
+[
+  {
+    "key": "group_egc_sections_accueil",
+    "title": "Accueil - Organisation des sections",
+    "fields": [
+      {
+        "key": "field_egc_sections_accueil",
+        "label": "Sections de l'accueil",
+        "name": "sections_accueil",
+        "type": "repeater",
+        "instructions": "Ordre d'affichage des sections : faites glisser les lignes pour les réordonner, décochez « Afficher » pour masquer une section. Les champs Titre, Sous-titre et Bouton sont facultatifs : vides, le site utilise le texte par défaut. Pour le premier écran, le titre, le texte et les boutons se règlent dans « Section Hero », les vidéos dans « Section vidéos ». Une section absente de la liste s'affiche à la fin. Si la liste est vide, l'ordre par défaut s'applique.",
+        "layout": "block",
+        "button_label": "Ajouter une section",
+        "min": 0,
+        "max": 7,
+        "collapsed": "field_egc_sections_accueil_section",
+        "sub_fields": [
+          {
+            "key": "field_egc_sections_accueil_section",
+            "label": "Section",
+            "name": "section",
+            "type": "select",
+            "choices": {
+              "presentation": "Présentation et vidéos (premier écran)",
+              "ressources": "Ressources et kits",
+              "partenaires": "Nos partenaires (logos)",
+              "carte": "Carte des collectifs",
+              "actualites": "Dernières actualités",
+              "evenements": "Événements à venir",
+              "reseaux": "Réseaux sociaux"
+            },
+            "required": 1,
+            "return_format": "value",
+            "wrapper": {
+              "width": "50"
+            }
+          },
+          {
+            "key": "field_egc_sections_accueil_afficher",
+            "label": "Afficher",
+            "name": "afficher",
+            "type": "true_false",
+            "ui": 1,
+            "default_value": 1,
+            "ui_on_text": "Oui",
+            "ui_off_text": "Non",
+            "wrapper": {
+              "width": "50"
+            }
+          },
+          {
+            "key": "field_egc_sections_accueil_titre",
+            "label": "Titre",
+            "name": "titre",
+            "type": "text",
+            "wrapper": {
+              "width": "50"
+            }
+          },
+          {
+            "key": "field_egc_sections_accueil_sous_titre",
+            "label": "Sous-titre",
+            "name": "sous_titre",
+            "type": "text",
+            "wrapper": {
+              "width": "50"
+            }
+          },
+          {
+            "key": "field_egc_sections_accueil_bouton",
+            "label": "Bouton",
+            "name": "bouton",
+            "type": "link",
+            "return_format": "array",
+            "instructions": "Texte et lien du bouton de la section (sans effet pour les partenaires et les réseaux sociaux)."
+          }
+        ]
+      }
+    ],
+    "location": [
+      [
+        {
+          "param": "page_type",
+          "operator": "==",
+          "value": "front_page"
+        }
+      ],
+      [
+        {
+          "param": "page",
+          "operator": "==",
+          "value": "771"
+        }
+      ]
+    ],
+    "menu_order": 0,
+    "position": "normal",
+    "style": "default",
+    "label_placement": "top",
+    "active": true,
+    "show_in_rest": 1
+  }
+]

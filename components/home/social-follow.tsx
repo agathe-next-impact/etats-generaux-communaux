@@ -1,6 +1,7 @@
 import Image from "next/image"
 import { ArrowUpRight } from "lucide-react"
 import { getArchivePageTitles } from "@/lib/wordpress"
+import type { SectionTexts } from "@/lib/home-sections"
 
 /** Nom lisible d'un réseau social, déduit de son URL. */
 function networkName(url: string): string {
@@ -24,7 +25,7 @@ function networkName(url: string): string {
  * Liens vers les réseaux sociaux (champ ACF « reseaux_sociaux » des titres de pages d'archives).
  * Simples liens externes : aucun module tiers n'est chargé sur la page.
  */
-export async function SocialFollow() {
+export async function SocialFollow({ texts }: { texts?: SectionTexts }) {
   const titles = await getArchivePageTitles()
   const links = (titles?.reseaux_sociaux ?? []).filter((l) => l.reseau_social_url?.trim())
   if (links.length === 0) return null
@@ -34,9 +35,11 @@ export async function SocialFollow() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row md:items-center md:justify-between gap-6">
         <div>
           <h2 id="reseaux-title" className="text-2xl md:text-3xl uppercase font-black text-foreground">
-            Suivez-nous
+            {texts?.title || "Suivez-nous"}
           </h2>
-          <p className="mt-1 text-muted-foreground">Actualités, rendez-vous et retours d'expérience au fil de l'eau.</p>
+          <p className="mt-1 text-muted-foreground">
+            {texts?.subtitle || "Actualités, rendez-vous et retours d'expérience au fil de l'eau."}
+          </p>
         </div>
         <ul className="flex flex-wrap gap-3">
           {links.map((link) => {

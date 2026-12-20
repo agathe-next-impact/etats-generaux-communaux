@@ -172,6 +172,14 @@ export interface WordPressTaxonomy {
 }
 
 export interface HomePageACF {
+  /** Ordre, visibilité et textes des sections de l'accueil (voir lib/home-sections.ts) */
+  sections_accueil?: Array<{
+    section?: string;
+    afficher?: boolean | number | string | null;
+    titre?: string;
+    sous_titre?: string;
+    bouton?: { url?: string; title?: string; target?: string } | null | false | "";
+  }> | false | "";
   /** Ressources mises en avant sur l'accueil (champ relation ACF, identifiants dans l'ordre choisi) */
   ressources_a_la_une?: Array<number | { ID?: number; id?: number }> | false | "";
   section_videos?: {

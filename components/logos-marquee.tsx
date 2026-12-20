@@ -8,7 +8,7 @@ const MIN_ITEMS_PER_HALF = 8
  * Bande défilante des logos partenaires (source : champ ACF « partenaires » de la page À propos).
  * Animation 100 % CSS, en pause au survol / focus, désactivée si l'utilisateur réduit les animations.
  */
-export async function LogosMarquee() {
+export async function LogosMarquee({ title = "Nos partenaires" }: { title?: string }) {
   const about = await getAboutPageData()
   const logos = (about?.acf?.partenaires ?? []).filter((p) => p.logo?.url)
   if (logos.length === 0) return null
@@ -25,7 +25,7 @@ export async function LogosMarquee() {
         id="partenaires-title"
         className="mb-6 text-center text-xs font-bold uppercase tracking-[0.2em] text-foreground/70"
       >
-        Nos partenaires
+        {title}
       </h2>
 
       <div className="logos-marquee group relative overflow-hidden">

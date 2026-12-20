@@ -3,6 +3,7 @@ import { ArrowRight } from "lucide-react"
 import type { HomePageACF } from "@/lib/wordpress"
 import { VideosCarousel } from "@/components/home/videos-carousel"
 import type { YouTubeVideo } from "@/lib/embeds"
+import { linkTargetProps, toSiteLink, type SiteLink } from "@/lib/links"
 
 interface HomeIntroProps {
   hero?: HomePageACF["section_hero"]
@@ -10,39 +11,9 @@ interface HomeIntroProps {
   videos: YouTubeVideo[]
 }
 
-interface Cta {
-  label: string
-  href: string
-  target?: string
-}
-
 /** Boutons affichés si les champs « CTA de gauche » / « CTA de droite » du hero sont vides dans WordPress. */
-const DEFAULT_PRIMARY: Cta = { label: "Organiser une Assemblée citoyenne communale", href: "/contact" }
-const DEFAULT_SECONDARY: Cta = { label: "Notre ambition", href: "/les-egc" }
-
-/** Les liens vers le site lui-même deviennent relatifs (utile en prévisualisation). */
-function toHref(url?: string): string | undefined {
-  if (!url?.trim()) return undefined
-  try {
-    const parsed = new URL(url)
-    if (/(^|\.)lesetatsgenerauxcommunaux\.org$/.test(parsed.hostname) && !parsed.hostname.startsWith("admin.")) {
-      return `${parsed.pathname}${parsed.search}${parsed.hash}` || "/"
-    }
-    return url
-  } catch {
-    return url
-  }
-}
-
-function toCta(label: string | undefined, link: { url: string; target: string } | undefined, fallback: Cta): Cta {
-  const href = toHref(link?.url)
-  if (label?.trim() && href) return { label: label.trim(), href, target: link?.target || undefined }
-  return fallback
-}
-
-function ctaProps(cta: Cta) {
-  return cta.target === "_blank" ? { target: "_blank", rel: "noopener noreferrer" } : {}
-}
+const DEFAULT_PRIMARY: SiteLink = { label: "Organiser une Assemblée citoyenne communale", href: "/contact" }
+const DEFAULT_SECONDARY: SiteLink = { label: "Notre ambition", href: "/les-egc" }
 
 /**
  * Premier écran de l'accueil : la démarche (titre unique de la page, chapeau, deux boutons)
@@ -50,8 +21,14 @@ function ctaProps(cta: Cta) {
  */
 export function HomeIntro({ hero, videosSection, videos }: HomeIntroProps) {
   const title = hero?.titre || "Faire commune pour refaire République"
-  const primary = toCta(hero?.cta_de_gauche?.libelle_de_gauche, hero?.cta_de_gauche?.lien_de_gauche, DEFAULT_PRIMARY)
-  const secondary = toCta(hero?.cta_de_droite?.libelle_de_droite, hero?.cta_de_droite?.lien_de_droite, DEFAULT_SECONDARY)
+  const primary =
+    (hero?.cta_de_gauche?.libelle_de_gauche?.trim() &&
+      toSiteLink(hero.cta_de_gauche.lien_de_gauche, hero.cta_de_gauche.libelle_de_gauche)) ||
+    DEFAULT_PRIMARY
+  const secondary =
+    (hero?.cta_de_droite?.libelle_de_droite?.trim() &&
+      toSiteLink(hero.cta_de_droite.lien_de_droite, hero.cta_de_droite.libelle_de_droite)) ||
+    DEFAULT_SECONDARY
 
   return (
     <section className="bg-white" aria-labelledby="hero-title">
@@ -78,7 +55,7 @@ export function HomeIntro({ hero, videosSection, videos }: HomeIntroProps) {
             <div className="mt-8 flex flex-col sm:flex-row gap-3 sm:gap-4">
               <Link
                 href={primary.href}
-                {...ctaProps(primary)}
+                {...linkTargetProps(primary)}
                 className="group inline-flex items-center justify-center gap-2 rounded-md bg-[#DE3224] px-6 py-3 text-base font-bold uppercase text-white shadow-sm hover:bg-[#c92c20] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2"
               >
                 {primary.label}
@@ -86,7 +63,7 @@ export function HomeIntro({ hero, videosSection, videos }: HomeIntroProps) {
               </Link>
               <Link
                 href={secondary.href}
-                {...ctaProps(secondary)}
+                {...linkTargetProps(secondary)}
                 className="inline-flex items-center justify-center gap-2 rounded-md border-2 border-foreground bg-white px-6 py-3 text-base font-bold uppercase text-foreground hover:bg-foreground hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E73628] focus-visible:ring-offset-2"
               >
                 {secondary.label}
@@ -102,6 +79,7 @@ export function HomeIntro({ hero, videosSection, videos }: HomeIntroProps) {
                 title={videosSection?.titre || "Les EGC en vidéos"}
                 subtitle={videosSection?.["sous-titre"]}
                 allVideosHref="/videos"
+                allVideosLabel={videosSection?.cta?.libelle?.trim() || undefined}
               />
             </div>
           )}

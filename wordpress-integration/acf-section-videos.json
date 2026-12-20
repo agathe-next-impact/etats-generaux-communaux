@@ -1,14 +1,14 @@
 [
   {
     "key": "group_egc_section_videos",
-    "title": "Accueil - Section vidéos (sous le hero)",
+    "title": "Accueil - Section vidéos (carrousel)",
     "fields": [
       {
         "key": "field_egc_section_videos",
         "label": "Section vidéos",
         "name": "section_videos",
         "type": "group",
-        "instructions": "Grille de vidéos affichée juste sous le hero de la page d'accueil. La section est masquée si aucune vidéo n'est renseignée.",
+        "instructions": "Carrousel « Les EGC en vidéos » du premier écran : les vidéos s'affichent dans l'ordre de la liste (faites glisser pour réordonner). Si la liste est vide, les dernières vidéos de la chaîne YouTube sont utilisées. Le bouton mène à la page « Toutes nos vidéos » ; seul son libellé est repris.",
         "layout": "block",
         "sub_fields": [
           {
@@ -26,7 +26,7 @@
           },
           {
             "key": "field_egc_section_videos_cta",
-            "label": "CTA",
+            "label": "Bouton (libellé)",
             "name": "cta",
             "type": "group",
             "layout": "table",
@@ -54,7 +54,7 @@
             "type": "repeater",
             "layout": "block",
             "button_label": "Ajouter une vidéo",
-            "max": 6,
+            "max": 12,
             "sub_fields": [
               {
                 "key": "field_egc_section_videos_item_titre",

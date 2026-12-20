@@ -8,9 +8,13 @@ import { formatDate, stripHtml, decodeHtmlEntities } from "@/lib/wordpress"
 
 interface LatestNewsProps {
   posts: WordPressPost[]
+  /** Titre saisi dans WordPress ; à défaut, « DERNIÈRES actualités » */
+  title?: string
+  subtitle?: string
+  button?: { label: string; href: string; target?: string }
 }
 
-export function LatestNews({ posts }: LatestNewsProps) {
+export function LatestNews({ posts, title, subtitle, button }: LatestNewsProps) {
   if (posts.length === 0) {
     return null
   }
@@ -21,14 +25,23 @@ export function LatestNews({ posts }: LatestNewsProps) {
         <div className="flex items-center justify-between mb-12">
           <div>
             <h2 className="text-3xl md:text-4xl font-extrabold text-foreground mb-4">
-              <span className="bg-[#DE3224] text-white px-4 py-2">DERNIÈRES</span>
-              <span> actualités</span>
+              {title ? (
+                title
+              ) : (
+                <>
+                  <span className="bg-[#DE3224] text-white px-4 py-2">DERNIÈRES</span>
+                  <span> actualités</span>
+                </>
+              )}
             </h2>
-            <p className="text-muted-foreground text-lg">Les articles les plus récents de notre magazine</p>
+            <p className="text-muted-foreground text-lg">{subtitle || "Les articles les plus récents de notre magazine"}</p>
           </div>
           <Button asChild variant="outline">
-            <Link href="/blog">
-              Tous les articles
+            <Link
+              href={button?.href || "/blog"}
+              {...(button?.target === "_blank" ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+            >
+              {button?.label || "Tous les articles"}
               <ArrowRight className="ml-2 h-4 w-4" />
             </Link>
           </Button>
