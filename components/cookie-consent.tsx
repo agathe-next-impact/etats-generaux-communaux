@@ -64,8 +64,18 @@ export function CookieConsent({ gaId, clarityId }: CookieConsentProps) {
     writeConsent(analytics)
     setConsent({ analytics, date: Date.now() })
     setOpen(false)
+    // « Tout refuser » retire aussi l'autorisation donnée à la carte Google Maps
+    let hadMaps = false
+    if (!analytics) {
+      try {
+        hadMaps = window.localStorage.getItem("egc-maps-consent") === "1"
+        window.localStorage.removeItem("egc-maps-consent")
+      } catch {
+        // stockage indisponible
+      }
+    }
     // Retrait du consentement : recharger pour décharger les scripts déjà présents
-    if (hadAccepted && !analytics) window.location.reload()
+    if ((hadAccepted || hadMaps) && !analytics) window.location.reload()
   }
 
   return (

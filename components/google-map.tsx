@@ -16,16 +16,30 @@ declare global {
   }
 }
 
+const MAPS_CONSENT_KEY = "egc-maps-consent"
+
 /**
- * Ne charge l'API Google Maps (~150 Ko de JS) que lorsque la carte approche de l'écran.
+ * Google Maps dépose des cookies et transmet des données à Google : la carte
+ * ne se charge qu'après un clic de l'internaute (choix mémorisé sur l'appareil).
+ * Une fois autorisée, l'API (~150 Ko de JS) n'est chargée que lorsque la carte
+ * approche de l'écran.
  */
 export function GoogleMap({ groups }: GoogleMapProps) {
   const containerRef = useRef<HTMLDivElement>(null)
+  const [allowed, setAllowed] = useState(false)
   const [isVisible, setIsVisible] = useState(false)
 
   useEffect(() => {
+    try {
+      if (window.localStorage.getItem(MAPS_CONSENT_KEY) === "1") setAllowed(true)
+    } catch {
+      // stockage indisponible : on attend le clic
+    }
+  }, [])
+
+  useEffect(() => {
     const node = containerRef.current
-    if (!node) return
+    if (!allowed || !node) return
     if (typeof IntersectionObserver === "undefined") {
       setIsVisible(true)
       return
@@ -41,17 +55,46 @@ export function GoogleMap({ groups }: GoogleMapProps) {
     )
     observer.observe(node)
     return () => observer.disconnect()
-  }, [])
+  }, [allowed])
+
+  const allow = () => {
+    try {
+      window.localStorage.setItem(MAPS_CONSENT_KEY, "1")
+    } catch {
+      // le choix vaut pour la page en cours
+    }
+    setAllowed(true)
+    setIsVisible(true)
+  }
 
   return (
     // Le conteneur garde toujours la taille de son parent : rien ne bouge
     // entre l'espace réservé, le chargement et la carte (pas de décalage CLS).
     <div ref={containerRef} className="relative h-full w-full">
-      {isVisible ? (
+      {allowed && isVisible ? (
         <GoogleMapInner groups={groups} />
       ) : (
-        <div className="absolute inset-0 flex items-center justify-center bg-muted rounded-lg">
-          <p className="text-muted-foreground">Carte des groupes locaux</p>
+        <div className="absolute inset-0 flex items-center justify-center bg-[#F6F6F1] rounded-lg p-6">
+          <div className="max-w-sm text-center space-y-4">
+            <p className="font-bold text-foreground">
+              Carte {groups.length > 1 ? `des ${groups.length} groupes locaux` : "du groupe local"}
+            </p>
+            {!allowed && (
+              <>
+                <p className="text-sm text-muted-foreground">
+                  La carte est fournie par Google Maps, qui dépose des cookies et reçoit des données de
+                  navigation. Elle ne s&apos;affiche qu&apos;avec votre accord.
+                </p>
+                <button
+                  type="button"
+                  onClick={allow}
+                  className="rounded-md border-2 border-gray-900 bg-gray-900 px-4 py-2 text-sm font-bold text-white hover:bg-gray-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#E73628]"
+                >
+                  Afficher la carte
+                </button>
+              </>
+            )}
+          </div>
         </div>
       )}
     </div>
