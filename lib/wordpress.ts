@@ -154,6 +154,8 @@ export interface WordPressTaxonomy {
 }
 
 export interface HomePageACF {
+  /** Ressources mises en avant sur l'accueil (champ relation ACF, identifiants dans l'ordre choisi) */
+  ressources_a_la_une?: Array<number | { ID?: number; id?: number }> | false | "";
   section_videos?: {
     titre?: string;
     "sous-titre"?: string;

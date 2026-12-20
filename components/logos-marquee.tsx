@@ -25,7 +25,7 @@ export async function LogosMarquee() {
         id="partenaires-title"
         className="mb-6 text-center text-xs font-bold uppercase tracking-[0.2em] text-foreground/70"
       >
-        Ils font partie des EGC
+        Nos partenaires
       </h2>
 
       <div className="logos-marquee group relative overflow-hidden">

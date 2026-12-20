@@ -1,18 +1,37 @@
 import Link from "next/link"
 import { ArrowRight } from "lucide-react"
-import { getArchivePageTitles, getResources } from "@/lib/wordpress"
+import { getArchivePageTitles, getResources, type HomePageACF } from "@/lib/wordpress"
 import { ResourceCard } from "@/components/resource-card"
 
 /** Nombre de ressources mises en avant sur l'accueil */
 const FEATURED_COUNT = 3
 
+/** Identifiants du champ relation ACF « ressources_a_la_une », dans l'ordre choisi. */
+function selectedIds(value: HomePageACF["ressources_a_la_une"]): number[] {
+  if (!Array.isArray(value)) return []
+  return value
+    .map((item) => (typeof item === "number" ? item : Number(item?.ID ?? item?.id)))
+    .filter((id) => Number.isInteger(id) && id > 0)
+}
+
 /**
- * Accueil : les trois ressources essentielles (les plus récentes dans WordPress, en attendant
- * un choix manuel dans l'administration) et un lien vers toutes les ressources.
+ * Accueil : les trois ressources choisies dans la page d'accueil de WordPress (champ
+ * « Ressources à la une »), complétées par les plus récentes, et un lien vers toutes les ressources.
  */
-export default async function RessourcesBannerHomepage() {
+export default async function RessourcesBannerHomepage({
+  selection,
+}: {
+  selection?: HomePageACF["ressources_a_la_une"]
+}) {
   const [pageTitles, resources] = await Promise.all([getArchivePageTitles(), getResources()])
-  const featured = resources.slice(0, FEATURED_COUNT)
+
+  // getResources() renvoie les ressources de la plus récente à la plus ancienne
+  const byId = new Map(resources.map((r) => [r.id, r]))
+  const chosen = selectedIds(selection)
+    .map((id) => byId.get(id))
+    .filter((r): r is NonNullable<typeof r> => Boolean(r))
+  const chosenIds = new Set(chosen.map((r) => r.id))
+  const featured = [...chosen, ...resources.filter((r) => !chosenIds.has(r.id))].slice(0, FEATURED_COUNT)
   if (featured.length === 0) return null
 
   const title = pageTitles?.page_ressources_et_kits?.titre || "Ressources et kits"

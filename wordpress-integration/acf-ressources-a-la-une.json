@@ -1,0 +1,44 @@
+[
+  {
+    "key": "group_egc_ressources_a_la_une",
+    "title": "Accueil - Ressources à la une",
+    "fields": [
+      {
+        "key": "field_egc_ressources_a_la_une",
+        "label": "Ressources à la une",
+        "name": "ressources_a_la_une",
+        "type": "relationship",
+        "instructions": "Choisissez jusqu'à trois ressources et faites-les glisser pour les ordonner. Si le champ est vide, l'accueil affiche les trois ressources les plus récentes ; s'il en manque, les plus récentes complètent la sélection.",
+        "post_type": ["ressource"],
+        "post_status": ["publish"],
+        "filters": ["search"],
+        "elements": "",
+        "min": "",
+        "max": 3,
+        "return_format": "id"
+      }
+    ],
+    "location": [
+      [
+        {
+          "param": "page_type",
+          "operator": "==",
+          "value": "front_page"
+        }
+      ],
+      [
+        {
+          "param": "page",
+          "operator": "==",
+          "value": "771"
+        }
+      ]
+    ],
+    "menu_order": 2,
+    "position": "normal",
+    "style": "default",
+    "label_placement": "top",
+    "active": true,
+    "show_in_rest": 1
+  }
+]

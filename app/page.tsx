@@ -201,7 +201,7 @@ export default async function HomePage() {
     <div className={`min-h-screen ${showTopbar ? "pt-[150px]" : "pt-[66px]"}`}>
       <HomeIntro hero={acf?.section_hero} videosSection={acf?.section_videos} videos={videos} />
 
-      <RessourcesBannerHomepage />
+      <RessourcesBannerHomepage selection={acf?.ressources_a_la_une} />
 
       {/* Section élections municipales : masquée. Pour la réafficher, importer ElectionsMunicipalesSection et décommenter.
       {acf?.section_municipales && (

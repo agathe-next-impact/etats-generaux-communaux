@@ -10,9 +10,39 @@ interface HomeIntroProps {
   videos: YouTubeVideo[]
 }
 
-/** Lien du bouton principal : la page Contact, en attendant un formulaire dédié aux ACC. */
-const ORGANISER_ACC_HREF = "/contact"
-const NOTRE_AMBITION_HREF = "/les-egc"
+interface Cta {
+  label: string
+  href: string
+  target?: string
+}
+
+/** Boutons affichés si les champs « CTA de gauche » / « CTA de droite » du hero sont vides dans WordPress. */
+const DEFAULT_PRIMARY: Cta = { label: "Organiser une Assemblée citoyenne communale", href: "/contact" }
+const DEFAULT_SECONDARY: Cta = { label: "Notre ambition", href: "/les-egc" }
+
+/** Les liens vers le site lui-même deviennent relatifs (utile en prévisualisation). */
+function toHref(url?: string): string | undefined {
+  if (!url?.trim()) return undefined
+  try {
+    const parsed = new URL(url)
+    if (/(^|\.)lesetatsgenerauxcommunaux\.org$/.test(parsed.hostname) && !parsed.hostname.startsWith("admin.")) {
+      return `${parsed.pathname}${parsed.search}${parsed.hash}` || "/"
+    }
+    return url
+  } catch {
+    return url
+  }
+}
+
+function toCta(label: string | undefined, link: { url: string; target: string } | undefined, fallback: Cta): Cta {
+  const href = toHref(link?.url)
+  if (label?.trim() && href) return { label: label.trim(), href, target: link?.target || undefined }
+  return fallback
+}
+
+function ctaProps(cta: Cta) {
+  return cta.target === "_blank" ? { target: "_blank", rel: "noopener noreferrer" } : {}
+}
 
 /**
  * Premier écran de l'accueil : la démarche (titre unique de la page, chapeau, deux boutons)
@@ -20,6 +50,8 @@ const NOTRE_AMBITION_HREF = "/les-egc"
  */
 export function HomeIntro({ hero, videosSection, videos }: HomeIntroProps) {
   const title = hero?.titre || "Faire commune pour refaire République"
+  const primary = toCta(hero?.cta_de_gauche?.libelle_de_gauche, hero?.cta_de_gauche?.lien_de_gauche, DEFAULT_PRIMARY)
+  const secondary = toCta(hero?.cta_de_droite?.libelle_de_droite, hero?.cta_de_droite?.lien_de_droite, DEFAULT_SECONDARY)
 
   return (
     <section className="bg-white" aria-labelledby="hero-title">
@@ -45,17 +77,19 @@ export function HomeIntro({ hero, videosSection, videos }: HomeIntroProps) {
 
             <div className="mt-8 flex flex-col sm:flex-row gap-3 sm:gap-4">
               <Link
-                href={ORGANISER_ACC_HREF}
+                href={primary.href}
+                {...ctaProps(primary)}
                 className="group inline-flex items-center justify-center gap-2 rounded-md bg-[#DE3224] px-6 py-3 text-base font-bold uppercase text-white shadow-sm hover:bg-[#c92c20] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2"
               >
-                Organiser une Assemblée citoyenne communale
+                {primary.label}
                 <ArrowRight className="h-4 w-4 shrink-0 group-hover:translate-x-1 transition-transform" aria-hidden="true" />
               </Link>
               <Link
-                href={NOTRE_AMBITION_HREF}
-                className="inline-flex items-center justify-center gap-2 rounded-md border-2 border-foreground bg-white px-6 py-3 text-base font-bold uppercase whitespace-nowrap text-foreground hover:bg-foreground hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E73628] focus-visible:ring-offset-2"
+                href={secondary.href}
+                {...ctaProps(secondary)}
+                className="inline-flex items-center justify-center gap-2 rounded-md border-2 border-foreground bg-white px-6 py-3 text-base font-bold uppercase text-foreground hover:bg-foreground hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E73628] focus-visible:ring-offset-2"
               >
-                Notre ambition
+                {secondary.label}
               </Link>
             </div>
           </div>
