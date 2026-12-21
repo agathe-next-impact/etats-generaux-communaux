@@ -1,16 +1,41 @@
 import Image from "next/image"
 import { getAboutPageData } from "@/lib/wordpress"
+import { isChecked, list, visibleBlocks, type OrganisationsBlock } from "@/lib/blocks"
 
 /** Nombre minimal de logos par moitié de piste, pour que la bande reste pleine sur grand écran */
 const MIN_ITEMS_PER_HALF = 8
 
+interface MarqueeLogo {
+  nom?: string
+  lien?: string
+  logo: { url: string; alt?: string; width?: number; height?: number }
+}
+
 /**
- * Bande défilante des logos partenaires (source : champ ACF « partenaires » de la page À propos).
+ * Logos du bandeau : blocs « Organisations » de la page À propos cochés « Dans le bandeau des partenaires » ;
+ * à défaut, l'ancien champ ACF « partenaires » de cette page.
+ */
+async function getMarqueeLogos(): Promise<MarqueeLogo[]> {
+  const about = await getAboutPageData()
+  const blocks = visibleBlocks(about?.acf?.blocs).filter(
+    (block): block is OrganisationsBlock => block.acf_fc_layout === "organisations",
+  )
+  const source = blocks.length > 0
+    ? blocks.filter((block) => isChecked(block.dans_bandeau, false)).flatMap((block) => list(block.organisations))
+    : (about?.acf?.partenaires ?? [])
+  return source.flatMap((item) =>
+    item.logo && typeof item.logo === "object" && item.logo.url
+      ? [{ nom: item.nom, lien: item.lien, logo: { ...item.logo, url: item.logo.url } }]
+      : [],
+  )
+}
+
+/**
+ * Bande défilante des logos partenaires (voir getMarqueeLogos).
  * Animation 100 % CSS, en pause au survol / focus, désactivée si l'utilisateur réduit les animations.
  */
 export async function LogosMarquee({ title = "Nos partenaires" }: { title?: string }) {
-  const about = await getAboutPageData()
-  const logos = (about?.acf?.partenaires ?? []).filter((p) => p.logo?.url)
+  const logos = await getMarqueeLogos()
   if (logos.length === 0) return null
 
   // Piste = logos répétés jusqu'à remplir une moitié, puis dupliquée pour un défilement sans couture
@@ -45,10 +70,10 @@ export async function LogosMarquee({ title = "Nos partenaires" }: { title?: stri
                 const isDuplicate = copy === 1 || index >= logos.length
                 const logo = (
                   <Image
-                    src={partenaire.logo!.url}
-                    alt={isDuplicate ? "" : partenaire.logo!.alt || partenaire.nom || "Partenaire"}
-                    width={partenaire.logo!.width || 200}
-                    height={partenaire.logo!.height || 100}
+                    src={partenaire.logo.url}
+                    alt={isDuplicate ? "" : partenaire.logo.alt || partenaire.nom || "Partenaire"}
+                    width={partenaire.logo.width || 200}
+                    height={partenaire.logo.height || 100}
                     sizes="160px"
                     className="h-12 md:h-16 w-auto max-w-[160px] object-contain grayscale opacity-70 transition duration-300 hover:grayscale-0 hover:opacity-100"
                   />

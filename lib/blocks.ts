@@ -39,7 +39,7 @@ interface BaseBlock {
 
 export interface EnteteBlock extends BaseBlock {
   acf_fc_layout: "entete"
-  presentation?: "centree" | "encadree"
+  presentation?: "centree" | "encadree" | "surlignee" | "sobre"
   badge?: string
   titre?: string
   sous_titre?: string
@@ -125,6 +125,47 @@ export interface FriseBlock extends BaseBlock {
   etapes?: Array<{ libelle?: string; texte?: string; lien?: AcfLinkValue | null | false | ""; icone?: AcfImageValue | false | null }> | false | ""
 }
 
+export interface OrganisationsBlock extends BaseBlock {
+  acf_fc_layout: "organisations"
+  titre?: string
+  sous_titre?: string
+  grands_logos?: boolean | number | string | null
+  dans_bandeau?: boolean | number | string | null
+  organisations?: Array<{ nom?: string; descriptif?: string; logo?: AcfImageValue | false | null; lien?: string }> | false | ""
+}
+
+export interface ThemeBlock extends BaseBlock {
+  acf_fc_layout: "theme"
+  titre?: string
+  chapeau?: string
+  vignettes?: Array<{ titre?: string; texte?: string }> | false | ""
+  encadre_titre?: string
+  encadre_texte?: string
+}
+
+export interface DocumentsBlock extends BaseBlock {
+  acf_fc_layout: "documents"
+  titre?: string
+  descriptif?: string
+  image_gauche?: AcfImageValue | false | null
+  lien_gauche?: AcfLinkValue | null | false | ""
+  image_droite?: AcfImageValue | false | null
+  lien_droite?: AcfLinkValue | null | false | ""
+}
+
+export interface FormulaireBlock extends BaseBlock {
+  acf_fc_layout: "formulaire"
+  formulaire?: "participer" | "newsletter"
+}
+
+export interface VideothequeBlock extends BaseBlock {
+  acf_fc_layout: "videotheque"
+  videos?: Array<{ titre?: string; rubrique?: string; video?: string }> | false | ""
+  afficher_chaine?: boolean | number | string | null
+  chaine_youtube?: string
+  lien_chaine?: AcfLinkValue | null | false | ""
+}
+
 /** Blocs dynamiques : le contenu vient du site (ressources, articles, événements…) */
 export interface DynamicBlock extends BaseBlock {
   acf_fc_layout: "ressources" | "partenaires" | "carte_groupes" | "actualites" | "evenements" | "reseaux"
@@ -144,6 +185,11 @@ export type PageBlock =
   | AppelActionBlock
   | TexteBlock
   | FriseBlock
+  | OrganisationsBlock
+  | ThemeBlock
+  | DocumentsBlock
+  | FormulaireBlock
+  | VideothequeBlock
   | DynamicBlock
 
 export const BLOCK_TYPES = [
@@ -156,6 +202,11 @@ export const BLOCK_TYPES = [
   "appel_action",
   "texte",
   "frise",
+  "organisations",
+  "theme",
+  "documents",
+  "formulaire",
+  "videotheque",
   "ressources",
   "partenaires",
   "carte_groupes",

@@ -73,6 +73,8 @@ export function TexteImageBlockView({ block }: { block: TexteImageBlock }) {
 /** Texte encadré, avec titre intérieur à icône et phrase mise en avant. */
 export function EncadreBlockView({ block, index }: { block: EncadreBlock; index: number }) {
   const color = BLOCK_COLORS[block.couleur ?? "rouge"] ?? BLOCK_COLORS.rouge
+  // Sans titre de section, le titre de l'encadré est le titre de la section (h2)
+  const InnerHeading = block.titre ? "h3" : "h2"
   return (
     <BlockSection>
       <SectionTitle title={block.titre} subtitle={block.sous_titre} />
@@ -82,7 +84,7 @@ export function EncadreBlockView({ block, index }: { block: EncadreBlock; index:
             <div className="flex items-start gap-4">
               {block.icone && <BlockIcon name={block.icone} className="h-8 w-8 flex-shrink-0 mt-1" color={color} />}
               <div>
-                <h3 className="text-xl font-black mb-2 uppercase">{block.titre_encadre}</h3>
+                <InnerHeading className="text-xl md:text-2xl font-black mb-2 uppercase">{block.titre_encadre}</InnerHeading>
                 <RichText html={block.contenu} className="text-muted-foreground leading-relaxed" />
               </div>
             </div>
@@ -251,8 +253,8 @@ export function AppelActionBlockView({ block }: { block: AppelActionBlock }) {
 /** Texte libre mis en forme (pages légales, explications…). */
 export function TexteBlockView({ block }: { block: TexteBlock }) {
   return (
-    <section className="py-12 lg:py-16 bg-white">
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+    <section className={`${block.titre || block.sous_titre ? "py-12 lg:py-16" : "pt-4 pb-12"} bg-white`}>
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <SectionTitle title={block.titre} subtitle={block.sous_titre} centered={false} />
         <RichText html={block.contenu} className="prose max-w-none" />
       </div>

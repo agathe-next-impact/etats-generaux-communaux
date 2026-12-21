@@ -11,8 +11,13 @@ import { sanitizeHtml } from "@/lib/sanitize"
 import { getArchivePageTitles } from "@/lib/wordpress"
 import { HorizontalTimeline } from "@/components/horizontal-timeline"
 import { VerticalTimeline } from "@/components/vertical-timeline"
+import { BlockPage, getPageBlocks } from "@/components/blocks/block-page"
 
 export default async function AboutPage() {
+  // Page composée de blocs dans WordPress ; sinon, ancien rendu à partir des champs historiques
+  const blocks = await getPageBlocks("a-propos")
+  if (blocks.length > 0) return <BlockPage blocks={blocks} pageTitle="À propos" />
+
   const aboutPageData = await getAboutPageData()
   const acf = aboutPageData?.acf
   const hompageData = await getHomePageData()

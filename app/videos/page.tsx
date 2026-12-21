@@ -6,6 +6,7 @@ import { ArrowUpRight } from "lucide-react"
 import { decodeHtmlEntities, getHomePageData, getPageBySlug } from "@/lib/wordpress"
 import { getSelectedYouTubeVideos, getYouTubeVideos, type YouTubeVideo } from "@/lib/embeds"
 import { YouTubeFacade } from "@/components/youtube-facade"
+import { BlockPage, getPageBlocks } from "@/components/blocks/block-page"
 
 export const metadata: Metadata = {
   title: "Toutes nos vidéos",
@@ -30,6 +31,10 @@ interface VideoGroup {
 }
 
 export default async function VideosPage() {
+  // Page composée de blocs dans WordPress ; sinon, ancien rendu à partir des champs historiques
+  const blocks = await getPageBlocks("videos")
+  if (blocks.length > 0) return <BlockPage blocks={blocks} pageTitle="Toutes nos vidéos" />
+
   const [page, home] = await Promise.all([getPageBySlug("videos"), getHomePageData()])
   const acf = (page?.acf || {}) as VideothequeACF
   const homeVideos = home?.acf?.section_videos

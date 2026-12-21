@@ -5,9 +5,9 @@ d'images, liens) et écrit le contenu équivalent en blocs dans un fichier JSON,
 envoyé à WordPress (POST /wp-json/wp/v2/pages/{id} avec {"acf": {"blocs": [...]}}).
 Ne modifie rien dans WordPress : les champs historiques restent intacts.
 
-    python wordpress-integration/migrate-blocs.py accueil les-egc --out dossier/
+    python wordpress-integration/migrate-blocs.py accueil les-egc a-propos --out dossier/
 """
-import argparse, json, pathlib, urllib.request
+import argparse, functools, html, json, pathlib, urllib.request
 
 API = "https://admin.lesetatsgenerauxcommunaux.org/wp-json/wp/v2"
 
@@ -18,7 +18,7 @@ def get(url):
 
 
 def page_raw(slug):
-    pages = get(f"{API}/pages?slug={slug}&_fields=id,slug,acf")
+    pages = get(f"{API}/pages?slug={slug}&_fields=id,slug,title,acf")
     if not pages:
         raise SystemExit(f"Page introuvable : {slug}")
     return pages[0]
@@ -49,6 +49,26 @@ def image_id(value):
     if isinstance(value, dict):
         return value.get("ID") or value.get("id") or None
     return None
+
+
+@functools.cache
+def home():
+    """Champs de l'accueil : certaines pages affichaient des contenus saisis sur l'accueil (frises, plaidoyer, vidéos)."""
+    return page_raw("accueil").get("acf") or {}
+
+
+def page_title(page, default):
+    return s(html.unescape(d(page.get("title")).get("rendered", "")), default)
+
+
+def etapes(links):
+    return [{"libelle": s(e.get("libelle")), "lien": link(e.get("lien")), "texte": s(e.get("texte")), "icone": image_id(e.get("icone"))}
+            for e in map(d, lst(links))]
+
+
+def organisations(items):
+    return [{"nom": s(o.get("nom")), "descriptif": s(o.get("descriptif")), "logo": image_id(o.get("logo")), "lien": s(o.get("lien"))}
+            for o in map(d, lst(items))]
 
 
 def block(layout, **fields):
@@ -158,7 +178,108 @@ def les_egc(acf):
     return out
 
 
-MIGRATIONS = {"accueil": accueil, "les-egc": les_egc}
+def a_propos(acf, page):
+    hist, combat, plaidoyer = d(home().get("historique")), d(home().get("historique_egc")), d(home().get("section_manifeste"))
+    left, right = d(plaidoyer.get("cta_de_gauche")), d(plaidoyer.get("cta_de_droite"))
+    boutons = [{"libelle": s(left.get("libelle_de_gauche")), "lien": link(left.get("lien_de_gauche")), "style": "principal"},
+               {"libelle": s(right.get("libelle_de_droite")), "lien": link(right.get("lien_de_droite")), "style": "secondaire"}]
+    return [
+        block("entete", presentation="centree", badge="", titre=s(acf.get("titre_principal"), "À propos"),
+              sous_titre=s(acf.get("sous-titre_principal")), chapeau=s(acf.get("chapeau")), boutons=[], videos=[]),
+        block("frise", afficher=bool(lst(hist.get("liste_des_liens"))), sens="horizontal", titre=s(hist.get("titre")),
+              sous_titre=s(hist.get("sous-titre")), etapes=etapes(hist.get("liste_des_liens"))),
+        block("appel_action", afficher=bool(plaidoyer), titre=s(plaidoyer.get("titre")), chapeau=s(plaidoyer.get("chapeau")),
+              texte=s(plaidoyer.get("texte")), boutons=[b for b in boutons if b["libelle"]]),
+        block("frise", afficher=bool(lst(combat.get("liste_des_liens"))), sens="vertical", titre=s(combat.get("titre")),
+              sous_titre=s(combat.get("sous-titre")), etapes=etapes(combat.get("liste_des_liens"))),
+        block("organisations", titre="Fondateurs", sous_titre="Les personnes à l'origine de notre projet",
+              grands_logos=False, dans_bandeau=False, organisations=organisations(acf.get("fondateurs"))),
+        block("organisations", titre="Partenaires", sous_titre="Les organisations qui nous accompagnent dans notre mission",
+              grands_logos=True, dans_bandeau=True, organisations=organisations(acf.get("partenaires"))),
+    ]
+
+
+def les_doleances(acf, page):
+    cta, synthese = d(acf.get("cta")), d(acf.get("bandeau_synthese"))
+    boutons = []
+    if s(cta.get("texte_du_cta_gauche")) or s(cta.get("texte_du_cta_droite")):
+        boutons = [{"libelle": s(cta.get("texte_du_cta_gauche"), "CTA Gauche"),
+                    "lien": link(cta.get("lien_du_cta_de_gauche")) or {"title": "", "url": "#", "target": ""}, "style": "principal"},
+                   {"libelle": s(cta.get("texte_du_cta_droite"), "CTA Droite"),
+                    "lien": link(cta.get("lien_du_cta_de_droite")) or {"title": "", "url": "#", "target": ""}, "style": "secondaire"}]
+    out = [
+        block("entete", presentation="surlignee", badge="", titre=s(acf.get("titre"), "Les Doléances"), sous_titre="",
+              chapeau=s(acf.get("chapeau")), boutons=boutons, videos=[]),
+        block("documents", afficher=bool(synthese), titre=s(synthese.get("titre")), descriptif=s(synthese.get("descriptif")),
+              image_gauche=image_id(synthese.get("image_couleur")), lien_gauche=link(synthese.get("lien_couleur")),
+              image_droite=image_id(synthese.get("image_noir_et_blanc")), lien_droite=link(synthese.get("lien_noir_et_blanc"))),
+    ]
+    for axe in map(d, lst(acf.get("axes"))):
+        agir = d(axe.get("encadre_comment_agir"))
+        out.append(block("theme", titre=s(axe.get("titre")), chapeau=s(axe.get("chapeau")),
+                         vignettes=[{"titre": s(v.get("titre")), "texte": s(v.get("texte"))} for v in map(d, lst(axe.get("contenu")))],
+                         encadre_titre=s(agir.get("titre_comment_agir")), encadre_texte=s(agir.get("contenu"))))
+    return out
+
+
+def demander_les_doleances(acf, page):
+    out = [block("entete", presentation="surlignee", badge="", titre=s(acf.get("titre"), "Demander les doléances"), sous_titre="",
+                 chapeau="", boutons=[], videos=[])]
+    for item in map(d, lst(acf.get("contenu"))):
+        out.append(block("encadre", couleur="jaune", titre="", sous_titre="", titre_encadre=s(item.get("sous-titre")),
+                         contenu=s(item.get("contenu")), mise_en_avant="", mise_en_avant_centree=False))
+    return out
+
+
+def participer(acf, page):
+    return [
+        block("entete", presentation="centree", badge="", titre=s(acf.get("titre"), "Participer"), sous_titre="",
+              chapeau=s(acf.get("chapeau"), "Rejoignez-nous et participez à nos actions citoyennes."), boutons=[], videos=[]),
+        block("formulaire", formulaire="participer"),
+    ]
+
+
+def videos(acf, page):
+    section, hero = d(home().get("section_videos")), d(home().get("section_hero"))
+    items = [{"titre": s(v.get("titre")), "rubrique": s(v.get("rubrique")), "video": s(v.get("video"))} for v in map(d, lst(acf.get("videos")))]
+    if not items:
+        items = [{"titre": s(v.get("titre")), "rubrique": "Notre sélection", "video": s(v.get("video"))} for v in map(d, lst(section.get("videos")))]
+    chaine = link(d(section.get("cta")).get("lien"))
+    if chaine:
+        chaine["title"] = "Notre chaîne YouTube"
+    return [
+        block("entete", presentation="sobre", badge="", titre=page_title(page, "Toutes nos vidéos"), sous_titre="",
+              chapeau=s(acf.get("introduction")) or s(section.get("sous-titre"),
+                                                      "Webinaires, témoignages et éclairages pour faire vivre la démocratie communale."),
+              boutons=[], videos=[]),
+        block("videotheque", videos=[v for v in items if v["video"]],
+              afficher_chaine=acf.get("afficher_chaine") not in (False, 0, "0"),
+              chaine_youtube=s(hero.get("playlist_youtube")), lien_chaine=chaine),
+    ]
+
+
+def legal(default_title):
+    def migrate(acf, page):
+        return [
+            block("entete", presentation="sobre", badge="", titre=page_title(page, default_title), sous_titre="", chapeau="",
+                  boutons=[], videos=[]),
+            block("texte", titre="", sous_titre="", contenu=s(acf.get("contenu"))),
+        ]
+    return migrate
+
+
+MIGRATIONS = {
+    "accueil": lambda acf, page: accueil(acf),
+    "les-egc": lambda acf, page: les_egc(acf),
+    "a-propos": a_propos,
+    "les-doleances": les_doleances,
+    "demander-les-doleances": demander_les_doleances,
+    "participer": participer,
+    "videos": videos,
+    "mentions-legales": legal("Mentions légales"),
+    "politique-confidentialite": legal("Politique de confidentialité"),
+    "politique-cookies": legal("Politique de cookies"),
+}
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
@@ -167,7 +288,7 @@ if __name__ == "__main__":
     args = ap.parse_args()
     for slug in args.slugs:
         page = page_raw(slug)
-        blocs = MIGRATIONS[slug](page.get("acf") or {})
+        blocs = MIGRATIONS[slug](page.get("acf") or {}, page)
         path = pathlib.Path(args.out) / f"blocs-{slug}.json"
         path.write_text(json.dumps({"id": page["id"], "acf": {"blocs": blocs}}, ensure_ascii=False, indent=1), encoding="utf8")
         print(f"{slug} (page {page['id']}) : {len(blocs)} blocs -> {path}")

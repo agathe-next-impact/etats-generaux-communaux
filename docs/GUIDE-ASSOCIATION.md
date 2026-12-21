@@ -15,7 +15,9 @@ Une modification enregistrée dans WordPress apparaît sur le site public **en u
 
 ## 2. Ce que vous pouvez modifier dans WordPress
 
-### Pages composées de blocs (Accueil, Notre ambition, et toute nouvelle page)
+### Pages composées de blocs (toutes les pages de contenu, et toute nouvelle page)
+
+Sont composées de blocs : Accueil, Notre ambition, À propos, Les doléances, Demander les doléances, Participer (Contact), Toutes nos vidéos, Mentions légales, Politique de confidentialité, Politique de cookies.
 
 En haut de l'écran d'édition d'une page, le cadre **Blocs de la page** contient les sections de la page, dans l'ordre d'affichage. Chaque bloc contient tout son contenu : textes, images, boutons, vidéos.
 
@@ -27,7 +29,7 @@ En haut de l'écran d'édition d'une page, le cadre **Blocs de la page** contien
 
 | Type de bloc | Usage |
 |---|---|
-| **En-tête de page** | Titre de la page, badge, sous-titre, chapeau, boutons. Présentation « encadrée » : cadre jaune avec carrousel de vidéos à côté (accueil) ; « centrée » : pages intérieures. |
+| **En-tête de page** | Titre de la page, badge, sous-titre, chapeau, boutons. Présentations : « centrée » (pages intérieures) ; « titre surligné en jaune » (Les doléances) ; « sobre, alignée à gauche » (pages de texte, vidéos) ; « encadrée » : cadre jaune avec carrousel de vidéos à côté (accueil). |
 | **Texte et image** | Un texte (ou des points à icône) à côté d'une image, à gauche ou à droite. |
 | **Texte encadré** | Un texte dans un cadre de couleur, avec une phrase mise en avant. |
 | **Cartes à icônes** | 3 ou 4 cartes par ligne (icône, titre, texte), avec une note facultative en dessous. |
@@ -36,21 +38,20 @@ En haut de l'écran d'édition d'une page, le cadre **Blocs de la page** contien
 | **Appel à l'action** | Titre, texte et boutons centrés. |
 | **Texte libre** | Un texte mis en forme (éditeur visuel). |
 | **Frise chronologique** | Étapes datées, horizontales ou verticales. |
+| **Organisations** | Cartes avec logo, nom, descriptif et lien (fondateurs, partenaires). « Dans le bandeau des partenaires » fait défiler ces logos dans le bloc du même nom. |
+| **Thème** | Titre, chapeau, vignettes encadrées de rouge et encadré jaune « Comment agir » (un axe des doléances). |
+| **Deux documents à télécharger** | Titre, descriptif et deux images cliquables (version couleur et noir et blanc). |
+| **Formulaire** | Formulaire de contact, ou d'inscription à la lettre d'information. |
+| **Vidéothèque** | Vidéos choisies, regroupées par rubrique, puis les dernières vidéos de la chaîne YouTube, et un bouton vers la chaîne. |
 | **Ressources à la une** | Trois ressources : celles choisies, complétées par les plus récentes. |
-| **Bandeau des partenaires** | Logos défilants (tirés des partenaires de la page À propos). |
+| **Bandeau des partenaires** | Logos défilants : ceux des blocs « Organisations » de la page À propos cochés « Dans le bandeau des partenaires ». |
 | **Carte des groupes locaux** | Carte et trois groupes locaux. |
 | **Dernières actualités** / **Événements à venir** | Les 3 derniers articles / les 3 prochains événements. |
 | **Réseaux sociaux** | Liens vers les réseaux définis dans Options diverses. |
 
 **Créer une nouvelle page** : Pages > Ajouter, donnez-lui un titre, composez-la avec des blocs et publiez : elle est en ligne à l'adresse `www.lesetatsgenerauxcommunaux.org/` suivie de son identifiant (« slug »). Pensez à l'ajouter au menu si besoin.
 
-Les anciens champs de ces pages (Section Hero, Section vidéos…) ne sont plus utilisés par le site dès que la page contient des blocs ; ils sont conservés en secours.
-
-### Page « Toutes nos vidéos » (Pages > Toutes nos vidéos)
-
-- **Introduction** : le texte sous le titre.
-- **Vidéos** : la vidéothèque, dans l'ordre de la liste. Le champ « Rubrique » regroupe les vidéos (par exemple « Webinaires », « Témoignages »). Liste vide : la page reprend la sélection de l'accueil.
-- **Ajouter les dernières vidéos de la chaîne YouTube** : complète la page avec les 15 dernières vidéos publiées sur la chaîne.
+Les anciens champs de ces pages (Section Hero, Section vidéos, Fondateurs, Axes…) ne sont plus utilisés par le site dès que la page contient des blocs ; ils sont conservés en secours.
 
 ### Autres contenus
 

@@ -16,9 +16,14 @@ interface PageProps {
 
 import { getLegalNoticePageData } from "@/lib/wordpress"
 import { sanitizeHtml } from "@/lib/sanitize"
+import { BlockPage, getPageBlocks } from "@/components/blocks/block-page"
 
 
 export default async function LegalNoticePage() {
+  // Page composée de blocs dans WordPress ; sinon, ancien rendu à partir des champs historiques
+  const blocks = await getPageBlocks("politique-cookies")
+  if (blocks.length > 0) return <BlockPage blocks={blocks} pageTitle="Politique de cookies" />
+
     const legalNoticePageData = await getLegalNoticePageData("politique-cookies")
     const acf = legalNoticePageData?.acf?.contenu
     const title = legalNoticePageData?.title.rendered || "Politique de cookies"

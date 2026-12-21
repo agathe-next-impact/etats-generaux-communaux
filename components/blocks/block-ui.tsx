@@ -4,6 +4,7 @@ import { Highlighter } from "@/components/ui/highlighter"
 import { linkTargetProps, toSiteLink, type SiteLink } from "@/lib/links"
 import { list, type BlockButton } from "@/lib/blocks"
 import { sanitizeHtml } from "@/lib/sanitize"
+import { transformWordPressUrls } from "@/lib/wordpress-format"
 
 /** Icônes proposées dans WordPress (champ « Icône » des cartes et des points) */
 const ICONS: Record<string, LucideIcon> = {
@@ -52,10 +53,15 @@ export function SectionTitle({
   )
 }
 
-/** Contenu riche saisi dans WordPress (éditeur visuel) */
+/** Contenu riche saisi dans WordPress (éditeur visuel) ; les liens vers WordPress pointent vers le site. */
 export function RichText({ html, className }: { html?: string; className?: string }) {
   if (!html?.trim()) return null
-  return <div className={className} dangerouslySetInnerHTML={{ __html: sanitizeHtml(html) }} />
+  return <div className={className} dangerouslySetInnerHTML={{ __html: sanitizeHtml(transformWordPressUrls(html)) }} />
+}
+
+/** Texte saisi en clair ou en HTML (certains anciens champs contiennent du HTML) */
+export function isHtml(text?: string): boolean {
+  return Boolean(text && /<[a-z][\s\S]*>/i.test(text))
 }
 
 /** Boutons d'un bloc : libellé explicite ou titre du lien. */

@@ -4,7 +4,7 @@ import { Highlighter } from "@/components/ui/highlighter"
 import { VideosCarousel } from "@/components/home/videos-carousel"
 import { getSelectedYouTubeVideos, getYouTubeVideos } from "@/lib/embeds"
 import { list, picto, type EnteteBlock } from "@/lib/blocks"
-import { BlockButtons, resolveButtons } from "./block-ui"
+import { BlockButtons, RichText, isHtml, resolveButtons } from "./block-ui"
 
 /** Vidéos du bloc : la sélection, sinon les dernières vidéos de la chaîne indiquée. */
 async function blockVideos(block: EnteteBlock) {
@@ -12,6 +12,12 @@ async function blockVideos(block: EnteteBlock) {
   if (selected.length > 0) return selected
   if (block.chaine_youtube?.trim()) return getYouTubeVideos(block.chaine_youtube, 5)
   return []
+}
+
+/** Chapeau : texte simple, ou HTML pour les contenus repris d'anciens champs riches */
+function Chapeau({ text, className }: { text?: string; className: string }) {
+  if (!text?.trim()) return null
+  return isHtml(text) ? <RichText html={text} className={className} /> : <p className={className}>{text}</p>
 }
 
 /**
@@ -40,9 +46,7 @@ export async function EnteteBlockView({ block, headingLevel }: { block: EnteteBl
                   <p className="mt-3 text-lg md:text-xl text-foreground font-semibold">{block.sous_titre}</p>
                 )}
               </div>
-              {block.chapeau && (
-                <p className="mt-6 text-base md:text-lg text-foreground/85 leading-relaxed max-w-2xl">{block.chapeau}</p>
-              )}
+              <Chapeau text={block.chapeau} className="mt-6 text-base md:text-lg text-foreground/85 leading-relaxed max-w-2xl" />
               <BlockButtons buttons={buttons} className="mt-8 flex flex-col sm:flex-row gap-3 sm:gap-4" />
             </div>
 
@@ -58,6 +62,55 @@ export async function EnteteBlockView({ block, headingLevel }: { block: EnteteBl
               </div>
             )}
           </div>
+        </div>
+      </section>
+    )
+  }
+
+  if (block.presentation === "sobre") {
+    return (
+      <section className="bg-white">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 pb-4">
+          <header className="max-w-3xl">
+            {block.badge && <p className="mb-3 text-sm font-bold uppercase tracking-wider text-foreground/70">{block.badge}</p>}
+            <Heading className="text-4xl md:text-5xl uppercase font-black text-foreground">{block.titre}</Heading>
+            {block.sous_titre && <p className="mt-3 text-xl text-foreground font-semibold">{block.sous_titre}</p>}
+            <Chapeau text={block.chapeau} className="mt-3 text-lg text-muted-foreground" />
+            <BlockButtons buttons={buttons} className="mt-6 flex flex-col sm:flex-row gap-3 sm:gap-4" />
+          </header>
+        </div>
+      </section>
+    )
+  }
+
+  if (block.presentation === "surlignee") {
+    return (
+      <section className="relative py-20 lg:py-32 overflow-hidden bg-white">
+        {[
+          { src: "picto202", size: 200, className: "left-[15%] top-12 opacity-20 rotate-12" },
+          { src: "picto203", size: 150, className: "right-[10%] top-24 opacity-15 -rotate-6" },
+          { src: "picto204", size: 180, className: "left-[8%] bottom-32 opacity-25 rotate-45" },
+          { src: "picto205", size: 160, className: "right-[20%] bottom-20 opacity-20 -rotate-12" },
+          { src: "picto207", size: 140, className: "left-[25%] top-[60%] opacity-10 -rotate-30" },
+        ].map((p) => (
+          <Image
+            key={p.src}
+            src={`/images/design-mode/${p.src}.png`}
+            alt=""
+            width={p.size}
+            height={p.size}
+            className={`absolute z-0 pointer-events-none ${p.className}`}
+          />
+        ))}
+        <div className="relative max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center z-10 space-y-8">
+          <Heading className="text-4xl md:text-6xl lg:text-7xl uppercase text-foreground leading-tight font-black">
+            <Highlighter action="highlight" color="#F4E63C" strokeWidth={3} animationDuration={800} iterations={3} padding={8} isView={true}>
+              {block.titre}
+            </Highlighter>
+          </Heading>
+          {block.sous_titre && <p className="text-xl md:text-2xl text-foreground font-semibold">{block.sous_titre}</p>}
+          <Chapeau text={block.chapeau} className="text-xl md:text-2xl text-foreground/90 leading-relaxed font-medium max-w-3xl mx-auto" />
+          <BlockButtons buttons={buttons} className="flex flex-col sm:flex-row gap-4 justify-center pt-4" />
         </div>
       </section>
     )
@@ -100,11 +153,7 @@ export async function EnteteBlockView({ block, headingLevel }: { block: EnteteBl
               </p>
             )}
           </div>
-          {block.chapeau && (
-            <div className="max-w-4xl mx-auto">
-              <p className="text-lg md:text-xl text-muted-foreground leading-relaxed">{block.chapeau}</p>
-            </div>
-          )}
+          <Chapeau text={block.chapeau} className="max-w-4xl mx-auto text-lg md:text-xl text-muted-foreground leading-relaxed" />
           <BlockButtons buttons={buttons} className="flex flex-col sm:flex-row gap-3 sm:gap-4 justify-center" />
         </div>
       </div>

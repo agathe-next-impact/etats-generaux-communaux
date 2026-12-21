@@ -16,9 +16,14 @@ interface PageProps {
 
 import { getLegalNoticePageData } from "@/lib/wordpress"
 import { sanitizeHtml } from "@/lib/sanitize"
+import { BlockPage, getPageBlocks } from "@/components/blocks/block-page"
 
 
 export default async function LegalNoticePage() {
+  // Page composée de blocs dans WordPress ; sinon, ancien rendu à partir des champs historiques
+  const blocks = await getPageBlocks("mentions-legales")
+  if (blocks.length > 0) return <BlockPage blocks={blocks} pageTitle="Mentions légales" />
+
     const legalNoticePageData = await getLegalNoticePageData()
     const acf = legalNoticePageData?.acf?.contenu
     const title = legalNoticePageData?.title.rendered || "Mentions légales"

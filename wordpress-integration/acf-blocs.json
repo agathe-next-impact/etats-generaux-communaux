@@ -37,6 +37,8 @@
                 "type": "select",
                 "choices": {
                   "centree": "Centrée (pages intérieures)",
+                  "surlignee": "Centrée, titre surligné en jaune",
+                  "sobre": "Sobre, alignée à gauche (pages de texte)",
                   "encadree": "Encadrée, avec vidéos à côté (accueil)"
                 },
                 "default_value": "centree",
@@ -79,7 +81,8 @@
                 "name": "chapeau",
                 "type": "textarea",
                 "rows": 3,
-                "new_lines": ""
+                "new_lines": "",
+                "instructions": "Texte simple ; le HTML (liens, gras) est accepté."
               },
               {
                 "key": "field_egc_b_entete_boutons",
@@ -972,6 +975,409 @@
             "min": "",
             "max": ""
           },
+          "layout_egc_b_organisations": {
+            "key": "layout_egc_b_organisations",
+            "name": "organisations",
+            "label": "Organisations (logos et descriptifs)",
+            "display": "block",
+            "sub_fields": [
+              {
+                "key": "field_egc_b_organisations_afficher",
+                "label": "Afficher",
+                "name": "afficher",
+                "type": "true_false",
+                "ui": 1,
+                "default_value": 1,
+                "ui_on_text": "Oui",
+                "ui_off_text": "Non",
+                "instructions": "« Non » masque le bloc sans perdre son contenu.",
+                "wrapper": {
+                  "width": "25"
+                }
+              },
+              {
+                "key": "field_egc_b_organisations_grands_logos",
+                "label": "Grands logos",
+                "name": "grands_logos",
+                "type": "true_false",
+                "ui": 1,
+                "wrapper": {
+                  "width": "25"
+                }
+              },
+              {
+                "key": "field_egc_b_organisations_dans_bandeau",
+                "label": "Dans le bandeau des partenaires",
+                "name": "dans_bandeau",
+                "type": "true_false",
+                "ui": 1,
+                "wrapper": {
+                  "width": "50"
+                },
+                "instructions": "Ces logos défilent dans le bloc « Bandeau des partenaires »."
+              },
+              {
+                "key": "field_egc_b_organisations_titre",
+                "label": "Titre",
+                "name": "titre",
+                "type": "text",
+                "wrapper": {
+                  "width": "50"
+                }
+              },
+              {
+                "key": "field_egc_b_organisations_sous_titre",
+                "label": "Sous-titre",
+                "name": "sous_titre",
+                "type": "text",
+                "wrapper": {
+                  "width": "50"
+                }
+              },
+              {
+                "key": "field_egc_b_organisations_organisations",
+                "label": "Organisations",
+                "name": "organisations",
+                "type": "repeater",
+                "layout": "block",
+                "button_label": "Ajouter une organisation",
+                "sub_fields": [
+                  {
+                    "key": "field_egc_b_organisations_o_nom",
+                    "label": "Nom",
+                    "name": "nom",
+                    "type": "text",
+                    "wrapper": {
+                      "width": "50"
+                    }
+                  },
+                  {
+                    "key": "field_egc_b_organisations_o_lien",
+                    "label": "Site web",
+                    "name": "lien",
+                    "type": "url",
+                    "wrapper": {
+                      "width": "50"
+                    }
+                  },
+                  {
+                    "key": "field_egc_b_organisations_o_logo",
+                    "label": "Logo",
+                    "name": "logo",
+                    "type": "image",
+                    "return_format": "array",
+                    "preview_size": "thumbnail",
+                    "wrapper": {
+                      "width": "25"
+                    }
+                  },
+                  {
+                    "key": "field_egc_b_organisations_o_descriptif",
+                    "label": "Descriptif",
+                    "name": "descriptif",
+                    "type": "textarea",
+                    "rows": 3,
+                    "wrapper": {
+                      "width": "75"
+                    }
+                  }
+                ]
+              }
+            ],
+            "min": "",
+            "max": ""
+          },
+          "layout_egc_b_theme": {
+            "key": "layout_egc_b_theme",
+            "name": "theme",
+            "label": "Thème (vignettes et « Comment agir »)",
+            "display": "block",
+            "sub_fields": [
+              {
+                "key": "field_egc_b_theme_afficher",
+                "label": "Afficher",
+                "name": "afficher",
+                "type": "true_false",
+                "ui": 1,
+                "default_value": 1,
+                "ui_on_text": "Oui",
+                "ui_off_text": "Non",
+                "instructions": "« Non » masque le bloc sans perdre son contenu.",
+                "wrapper": {
+                  "width": "25"
+                }
+              },
+              {
+                "key": "field_egc_b_theme_titre",
+                "label": "Titre",
+                "name": "titre",
+                "type": "text",
+                "wrapper": {
+                  "width": "75"
+                }
+              },
+              {
+                "key": "field_egc_b_theme_chapeau",
+                "label": "Chapeau",
+                "name": "chapeau",
+                "type": "wysiwyg",
+                "tabs": "all",
+                "toolbar": "full",
+                "media_upload": 0
+              },
+              {
+                "key": "field_egc_b_theme_vignettes",
+                "label": "Vignettes (encadrés rouges)",
+                "name": "vignettes",
+                "type": "repeater",
+                "layout": "block",
+                "button_label": "Ajouter une vignette",
+                "sub_fields": [
+                  {
+                    "key": "field_egc_b_theme_v_titre",
+                    "label": "Titre",
+                    "name": "titre",
+                    "type": "text"
+                  },
+                  {
+                    "key": "field_egc_b_theme_v_texte",
+                    "label": "Texte",
+                    "name": "texte",
+                    "type": "wysiwyg",
+                    "tabs": "all",
+                    "toolbar": "full",
+                    "media_upload": 0
+                  }
+                ]
+              },
+              {
+                "key": "field_egc_b_theme_encadre_titre",
+                "label": "Encadré jaune : titre",
+                "name": "encadre_titre",
+                "type": "text",
+                "wrapper": {
+                  "width": "100"
+                },
+                "placeholder": "Comment agir ?"
+              },
+              {
+                "key": "field_egc_b_theme_encadre_texte",
+                "label": "Encadré jaune : texte",
+                "name": "encadre_texte",
+                "type": "wysiwyg",
+                "tabs": "all",
+                "toolbar": "full",
+                "media_upload": 0
+              }
+            ],
+            "min": "",
+            "max": ""
+          },
+          "layout_egc_b_documents": {
+            "key": "layout_egc_b_documents",
+            "name": "documents",
+            "label": "Deux documents à télécharger",
+            "display": "block",
+            "sub_fields": [
+              {
+                "key": "field_egc_b_documents_afficher",
+                "label": "Afficher",
+                "name": "afficher",
+                "type": "true_false",
+                "ui": 1,
+                "default_value": 1,
+                "ui_on_text": "Oui",
+                "ui_off_text": "Non",
+                "instructions": "« Non » masque le bloc sans perdre son contenu.",
+                "wrapper": {
+                  "width": "25"
+                }
+              },
+              {
+                "key": "field_egc_b_documents_titre",
+                "label": "Titre",
+                "name": "titre",
+                "type": "text",
+                "wrapper": {
+                  "width": "75"
+                }
+              },
+              {
+                "key": "field_egc_b_documents_descriptif",
+                "label": "Descriptif",
+                "name": "descriptif",
+                "type": "textarea",
+                "rows": 3,
+                "new_lines": ""
+              },
+              {
+                "key": "field_egc_b_documents_image_gauche",
+                "label": "Image de gauche (couleur)",
+                "name": "image_gauche",
+                "type": "image",
+                "return_format": "array",
+                "preview_size": "thumbnail",
+                "wrapper": {
+                  "width": "25"
+                }
+              },
+              {
+                "key": "field_egc_b_documents_lien_gauche",
+                "label": "Lien de gauche",
+                "name": "lien_gauche",
+                "type": "link",
+                "return_format": "array",
+                "wrapper": {
+                  "width": "25"
+                }
+              },
+              {
+                "key": "field_egc_b_documents_image_droite",
+                "label": "Image de droite (noir et blanc)",
+                "name": "image_droite",
+                "type": "image",
+                "return_format": "array",
+                "preview_size": "thumbnail",
+                "wrapper": {
+                  "width": "25"
+                }
+              },
+              {
+                "key": "field_egc_b_documents_lien_droite",
+                "label": "Lien de droite",
+                "name": "lien_droite",
+                "type": "link",
+                "return_format": "array",
+                "wrapper": {
+                  "width": "25"
+                }
+              }
+            ],
+            "min": "",
+            "max": ""
+          },
+          "layout_egc_b_formulaire": {
+            "key": "layout_egc_b_formulaire",
+            "name": "formulaire",
+            "label": "Formulaire",
+            "display": "block",
+            "sub_fields": [
+              {
+                "key": "field_egc_b_formulaire_afficher",
+                "label": "Afficher",
+                "name": "afficher",
+                "type": "true_false",
+                "ui": 1,
+                "default_value": 1,
+                "ui_on_text": "Oui",
+                "ui_off_text": "Non",
+                "instructions": "« Non » masque le bloc sans perdre son contenu.",
+                "wrapper": {
+                  "width": "25"
+                }
+              },
+              {
+                "key": "field_egc_b_formulaire_formulaire",
+                "label": "Formulaire",
+                "name": "formulaire",
+                "type": "select",
+                "choices": {
+                  "participer": "Contact (page Participer)",
+                  "newsletter": "Inscription à la lettre d'information"
+                },
+                "default_value": "participer",
+                "return_format": "value",
+                "wrapper": {
+                  "width": "75"
+                }
+              }
+            ],
+            "min": "",
+            "max": ""
+          },
+          "layout_egc_b_videotheque": {
+            "key": "layout_egc_b_videotheque",
+            "name": "videotheque",
+            "label": "Vidéothèque",
+            "display": "block",
+            "sub_fields": [
+              {
+                "key": "field_egc_b_videotheque_afficher",
+                "label": "Afficher",
+                "name": "afficher",
+                "type": "true_false",
+                "ui": 1,
+                "default_value": 1,
+                "ui_on_text": "Oui",
+                "ui_off_text": "Non",
+                "instructions": "« Non » masque le bloc sans perdre son contenu.",
+                "wrapper": {
+                  "width": "25"
+                }
+              },
+              {
+                "key": "field_egc_b_videotheque_afficher_chaine",
+                "label": "Ajouter les dernières vidéos de la chaîne",
+                "name": "afficher_chaine",
+                "type": "true_false",
+                "ui": 1,
+                "default_value": 1,
+                "wrapper": {
+                  "width": "75"
+                }
+              },
+              {
+                "key": "field_egc_b_videotheque_videos",
+                "label": "Vidéos choisies",
+                "name": "videos",
+                "type": "repeater",
+                "layout": "table",
+                "button_label": "Ajouter une vidéo",
+                "instructions": "Les vidéos sont regroupées par rubrique, dans l'ordre. Rubrique vide : « Notre sélection ».",
+                "sub_fields": [
+                  {
+                    "key": "field_egc_b_videotheque_vid_titre",
+                    "label": "Titre",
+                    "name": "titre",
+                    "type": "text"
+                  },
+                  {
+                    "key": "field_egc_b_videotheque_vid_rubrique",
+                    "label": "Rubrique",
+                    "name": "rubrique",
+                    "type": "text"
+                  },
+                  {
+                    "key": "field_egc_b_videotheque_vid_video",
+                    "label": "Vidéo YouTube",
+                    "name": "video",
+                    "type": "oembed"
+                  }
+                ]
+              },
+              {
+                "key": "field_egc_b_videotheque_chaine_youtube",
+                "label": "Chaîne ou playlist YouTube (identifiant ou lien)",
+                "name": "chaine_youtube",
+                "type": "text",
+                "wrapper": {
+                  "width": "50"
+                }
+              },
+              {
+                "key": "field_egc_b_videotheque_lien_chaine",
+                "label": "Bouton vers la chaîne",
+                "name": "lien_chaine",
+                "type": "link",
+                "return_format": "array",
+                "wrapper": {
+                  "width": "50"
+                }
+              }
+            ],
+            "min": "",
+            "max": ""
+          },
           "layout_egc_b_ressources": {
             "key": "layout_egc_b_ressources",
             "name": "ressources",
@@ -1074,7 +1480,7 @@
                 "label": "",
                 "name": "note",
                 "type": "message",
-                "message": "Logos défilants, tirés des partenaires de la page À propos.",
+                "message": "Logos défilants, tirés des blocs « Organisations » de la page À propos cochés « Dans le bandeau des partenaires ».",
                 "new_lines": "",
                 "wrapper": {
                   "width": "75"

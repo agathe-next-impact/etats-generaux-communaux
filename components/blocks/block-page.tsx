@@ -1,6 +1,6 @@
 import { Fragment } from "react"
-import { getArchivePageTitles } from "@/lib/wordpress"
-import type { PageBlock } from "@/lib/blocks"
+import { getArchivePageTitles, getPageBySlug } from "@/lib/wordpress"
+import { visibleBlocks, type PageBlock } from "@/lib/blocks"
 import { EnteteBlockView } from "./entete-block"
 import {
   AideContactBlockView,
@@ -13,6 +13,13 @@ import {
   TexteImageBlockView,
 } from "./content-blocks"
 import { DynamicBlockView } from "./dynamic-blocks"
+import {
+  DocumentsBlockView,
+  FormulaireBlockView,
+  OrganisationsBlockView,
+  ThemeBlockView,
+  VideothequeBlockView,
+} from "./more-blocks"
 
 function renderBlock(block: PageBlock, index: number, h1Index: number) {
   switch (block.acf_fc_layout) {
@@ -34,9 +41,25 @@ function renderBlock(block: PageBlock, index: number, h1Index: number) {
       return <TexteBlockView block={block} />
     case "frise":
       return <FriseBlockView block={block} />
+    case "organisations":
+      return <OrganisationsBlockView block={block} />
+    case "theme":
+      return <ThemeBlockView block={block} />
+    case "documents":
+      return <DocumentsBlockView block={block} />
+    case "formulaire":
+      return <FormulaireBlockView block={block} />
+    case "videotheque":
+      return <VideothequeBlockView block={block} />
     default:
       return <DynamicBlockView block={block} />
   }
+}
+
+/** Blocs visibles d'une page WordPress (liste vide si la page n'est pas encore composée de blocs) */
+export async function getPageBlocks(slug: string): Promise<PageBlock[]> {
+  const page = await getPageBySlug(slug)
+  return visibleBlocks(page?.acf?.blocs)
 }
 
 /**

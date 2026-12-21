@@ -340,6 +340,8 @@ export interface HomePageACF {
 }
 
 export interface AboutPageACF {
+  /** Blocs de la page (contenu flexible « blocs ») */
+  blocs?: unknown;
   titre_principal?: string;
   "sous-titre_principal"?: string;
   chapeau?: string;

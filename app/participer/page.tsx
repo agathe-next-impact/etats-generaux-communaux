@@ -5,6 +5,7 @@ import { getParticiperPageData } from "@/lib/wordpress"
 import { Highlighter } from "@/components/ui/highlighter"
 import { ParticiperForm } from "./participer-form"
 import Image from "next/image"
+import { BlockPage, getPageBlocks } from "@/components/blocks/block-page"
 
 export const metadata = {
   title: "Participer",
@@ -14,6 +15,10 @@ export const metadata = {
 }
 
 export default async function ParticiperPage() {
+  // Page composée de blocs dans WordPress ; sinon, ancien rendu à partir des champs historiques
+  const blocks = await getPageBlocks("participer")
+  if (blocks.length > 0) return <BlockPage blocks={blocks} pageTitle="Participer" />
+
   const pageData = await getParticiperPageData()
 
   const titre = pageData?.acf?.titre || "Participer"
