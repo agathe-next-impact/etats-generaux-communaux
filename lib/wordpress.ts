@@ -609,6 +609,38 @@ async function validateJsonResponse(response: Response): Promise<any> {
   }
 }
 
+/**
+ * Liste WordPress (articles, événements, ressources, groupes…). WP Engine renvoie parfois des
+ * erreurs 500 passagères : trois tentatives, chacune sur une adresse distincte (Next.js mémorise
+ * les requêtes identiques d'un même rendu et ne met en cache que les réponses 200).
+ * Si WordPress reste injoignable, l'erreur est levée : en régénération, Next.js garde alors la
+ * dernière version publiée de la page au lieu d'afficher une liste vide.
+ * null : WordPress a répondu, mais sans liste exploitable (4xx, par exemple une page hors limites).
+ */
+async function fetchWordPressList(url: string): Promise<{ data: unknown[]; response: Response } | null> {
+  let lastError = ""
+  for (let attempt = 0; attempt < 3; attempt++) {
+    if (attempt > 0) await new Promise((resolve) => setTimeout(resolve, 500 * 2 ** (attempt - 1)))
+    try {
+      const separator = url.includes("?") ? "&" : "?"
+      const response = await fetch(attempt > 0 ? `${url}${separator}_essai=${attempt}` : url, {
+        next: { revalidate: 60 },
+        headers: { Accept: "application/json" },
+      })
+      if (response.status >= 500) {
+        lastError = `statut ${response.status}`
+        continue
+      }
+      if (!response.ok) return null
+      const data = await validateJsonResponse(response)
+      return { data: Array.isArray(data) ? data : [], response }
+    } catch (error) {
+      lastError = error instanceof Error ? error.message : String(error)
+    }
+  }
+  throw new Error(`WordPress injoignable : ${url} (${lastError})`)
+}
+
 export async function getPosts(params?: {
   page?: number;
   per_page?: number;
@@ -629,50 +661,10 @@ export async function getPosts(params?: {
 
   searchParams.set("_embed", "true");
 
-  try {
-    const response = await fetch(
-      `${WP_API_URL}/posts?${searchParams.toString()}`,
-      {
-        next: { revalidate: 60 }, // Revalidate every 1 minute
-        headers: {
-          Accept: "application/json",
-          "Content-Type": "application/json",
-        },
-      },
-    );
-
-    if (!response.ok) {
-      throw new Error("WordPress not available");
-    }
-
-    const posts = await validateJsonResponse(response);
-    const totalPages = Number.parseInt(
-      response.headers.get("X-WP-TotalPages") || "1",
-    );
-
-    return { posts: Array.isArray(posts) ? posts : [], totalPages };
-  } catch (error) {
-    return {
-      posts: [
-        {
-          id: 1,
-          title: { rendered: "Article de démonstration" },
-          content: {
-            rendered:
-              "<p>Ceci est un article de démonstration en attendant la configuration de votre API WordPress.</p>",
-          },
-          excerpt: { rendered: "<p>Article de démonstration...</p>" },
-          date: new Date().toISOString(),
-          slug: "demo-article",
-          featured_media: 0,
-          categories: [1],
-          tags: [],
-          author: 1,
-        },
-      ],
-      totalPages: 1,
-    };
-  }
+  const result = await fetchWordPressList(`${WP_API_URL}/posts?${searchParams.toString()}`);
+  if (!result) return { posts: [], totalPages: 1 };
+  const totalPages = Number.parseInt(result.response.headers.get("X-WP-TotalPages") || "1");
+  return { posts: result.data as WordPressPost[], totalPages };
 }
 
 /**
@@ -716,36 +708,15 @@ export async function getPost(slug: string): Promise<WordPressPost | null> {
 }
 
 export async function getCategories(): Promise<WordPressCategory[]> {
-  try {
-    const response = await fetch(`${WP_API_URL}/categories?per_page=100`, {
-      next: { revalidate: 60 }, // Revalidate every 1 minute
-      headers: {
-        Accept: "application/json",
-        "Content-Type": "application/json",
-      },
-    });
-
-    if (!response.ok) {
-      throw new Error("WordPress not available");
-    }
-
-    const categories = await validateJsonResponse(response);
-    return Array.isArray(categories) ? categories : [];
-  } catch (error) {
-    return [
-      { id: 1, name: "Actualités", slug: "actualites", count: 5 },
-      { id: 2, name: "Actions", slug: "actions", count: 3 },
-      { id: 3, name: "Ressources", slug: "ressources", count: 8 },
-    ];
-  }
+  const result = await fetchWordPressList(`${WP_API_URL}/categories?per_page=100`);
+  return (result?.data ?? []) as WordPressCategory[];
 }
 
 export async function getResources(params?: {
   categories?: string;
   search?: string;
 }): Promise<WordPressResource[]> {
-  try {
-    const searchParams = new URLSearchParams();
+  const searchParams = new URLSearchParams();
     searchParams.set("per_page", "100");
     searchParams.set("_embed", "true");
     searchParams.set("acf_format", "standard");
@@ -784,100 +755,22 @@ export async function getResources(params?: {
       searchParams.set("search", params.search);
     }
 
-    const response = await fetch(
-      `${WP_API_URL}/ressource?${searchParams.toString()}`,
-      {
-        next: { revalidate: 60 },
-        headers: {
-          Accept: "application/json",
-          "Content-Type": "application/json",
-        },
-      },
-    );
-
-    if (!response.ok) {
-      console.error(
-        "[v0] API request failed:",
-        response.status,
-        response.statusText,
-      );
-      throw new Error(
-        `Failed to fetch resources: ${response.status} ${response.statusText}`,
-      );
-    }
-
-    const resources = await validateJsonResponse(response);
-    return Array.isArray(resources) ? resources : [];
-  } catch (error) {
-    console.error("[v0] Error fetching WordPress resources:", error);
-
-    return [];
-  }
+  const result = await fetchWordPressList(`${WP_API_URL}/ressource?${searchParams.toString()}`);
+  return (result?.data ?? []) as WordPressResource[];
 }
 
 export async function getLocalGroups(): Promise<WordPressLocalGroup[]> {
   const preview = await getPreviewContent("groupe-locaux")
-  try {
-    // Try to fetch from the "groupe-locaux" custom post type
-    const response = await fetch(
-      `${WP_API_URL}/groupe-locaux?per_page=100&_embed=true&acf_format=standard`,
-      {
-        next: { revalidate: 60 },
-        headers: {
-          Accept: "application/json",
-          "Content-Type": "application/json",
-        },
-      },
-    );
-
-    if (!response.ok) {
-      throw new Error("WordPress not available");
-    }
-
-    const groups: WordPressLocalGroup[] = await validateJsonResponse(response);
-    const list = Array.isArray(groups) ? groups : [];
-    if (!preview) return list;
-    // Prévisualisation : le groupe modifié (ou le brouillon) en tête de liste
-    return [preview as unknown as WordPressLocalGroup, ...list.filter((g) => g.id !== preview.id)];
-  } catch (error) {
-    return [];
-  }
+  const result = await fetchWordPressList(`${WP_API_URL}/groupe-locaux?per_page=100&_embed=true&acf_format=standard`)
+  const list = (result?.data ?? []) as WordPressLocalGroup[]
+  if (!preview) return list
+  // Prévisualisation : le groupe modifié (ou le brouillon) en tête de liste
+  return [preview as unknown as WordPressLocalGroup, ...list.filter((g) => g.id !== preview.id)]
 }
 
 export async function getResourceCategories(): Promise<WordPressTaxonomy[]> {
-  try {
-    const response = await fetch(
-      `${WP_API_URL}/categorie-de-ressource?per_page=100`,
-      {
-        next: { revalidate: 60 },
-        headers: {
-          Accept: "application/json",
-          "Content-Type": "application/json",
-        },
-      },
-    );
-
-    if (!response.ok) {
-      console.warn(
-        `[v0] WordPress resource categories not available (${response.status}), using demo data`,
-      );
-      throw new Error("WordPress not available");
-    }
-
-    const categories = await validateJsonResponse(response);
-    console.warn(
-      "[v0] Resource categories fetched:",
-      categories.length,
-      "categories",
-    );
-    return Array.isArray(categories) ? categories : [];
-  } catch (error) {
-    console.warn(
-      "[v0] Using demo event categories - Configure WordPress taxonomy 'categorie-de-ressource' to add categories",
-    );
-
-    return [];
-  }
+  const result = await fetchWordPressList(`${WP_API_URL}/categorie-de-ressource?per_page=100`);
+  return (result?.data ?? []) as WordPressTaxonomy[];
 }
 
 export async function getEvents(params?: {
@@ -885,8 +778,7 @@ export async function getEvents(params?: {
   search?: string;
   status?: string;
 }): Promise<WordPressEvent[]> {
-  try {
-    const searchParams = new URLSearchParams();
+  const searchParams = new URLSearchParams();
     searchParams.set("per_page", "100");
     searchParams.set("_embed", "true");
     searchParams.set("acf_format", "standard");
@@ -937,74 +829,13 @@ export async function getEvents(params?: {
       searchParams.set("search", params.search);
     }
 
-    console.warn("[v0] Fetching events with params:", searchParams.toString());
-
-    const response = await fetch(
-      `${WP_API_URL}/evenement?${searchParams.toString()}`,
-      {
-        next: { revalidate: 60 }, // Revalidate every 1 minute for events
-        headers: {
-          Accept: "application/json",
-          "Content-Type": "application/json",
-        },
-      },
-    );
-
-    if (!response.ok) {
-      console.warn(
-        `[v0] WordPress events not available (${response.status}), using demo data`,
-      );
-      throw new Error("WordPress not available");
-    }
-
-    const events = await validateJsonResponse(response);
-    console.warn("[v0] Events fetched:", events.length, "events");
-    return Array.isArray(events) ? events : [];
-  } catch (error) {
-    return [];
-  }
+  const result = await fetchWordPressList(`${WP_API_URL}/evenement?${searchParams.toString()}`);
+  return (result?.data ?? []) as WordPressEvent[];
 }
 
 export async function getEventCategories(): Promise<WordPressTaxonomy[]> {
-  try {
-    const response = await fetch(
-      `${WP_API_URL}/categorie-devenement?per_page=100`,
-      {
-        next: { revalidate: 60 },
-        headers: {
-          Accept: "application/json",
-          "Content-Type": "application/json",
-        },
-      },
-    );
-
-    if (!response.ok) {
-      console.warn(
-        `[v0] WordPress event categories not available (${response.status}), using demo data`,
-      );
-      throw new Error("WordPress not available");
-    }
-
-    const categories = await validateJsonResponse(response);
-    console.warn(
-      "[v0] Event categories fetched:",
-      categories.length,
-      "categories",
-    );
-    return Array.isArray(categories) ? categories : [];
-  } catch (error) {
-    console.warn(
-      "[v0] Using demo event categories - Configure WordPress taxonomy 'categorie-devenement' to add categories",
-    );
-
-    return [
-      { id: 1, name: "Conférence", slug: "conference", count: 5 },
-      { id: 2, name: "Atelier", slug: "atelier", count: 8 },
-      { id: 3, name: "Manifestation", slug: "manifestation", count: 3 },
-      { id: 4, name: "Formation", slug: "formation", count: 6 },
-      { id: 5, name: "Débat", slug: "debat", count: 4 },
-    ];
-  }
+  const result = await fetchWordPressList(`${WP_API_URL}/categorie-devenement?per_page=100`);
+  return (result?.data ?? []) as WordPressTaxonomy[];
 }
 
 export const getEventTypes = getEventCategories;

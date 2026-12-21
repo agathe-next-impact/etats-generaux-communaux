@@ -24,9 +24,9 @@ function getTodayInParis(): string {
 
 export default async function EventsPage() {
   const [events, pageTitles, blocks] = await Promise.all([
-    getEvents().catch(() => [] as WordPressEvent[]),
+    getEvents(),
     getArchivePageTitles().catch(() => null),
-    getPageBlocks("evenements").catch(() => []),
+    getPageBlocks("evenements"),
   ])
 
   const pageTitle = pageTitles?.page_evenements?.titre || "Événements"

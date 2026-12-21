@@ -4,7 +4,8 @@ import { ArrowRight } from 'lucide-react';
 import { sanitizeHtml } from '@/lib/sanitize';
 
 export async function Topbar() {
-  const events = await getEvents();
+  // Barre décorative : si WordPress est injoignable, elle est simplement masquée
+  const events = await getEvents().catch(() => []);
 
   const parseDate = (dateString: string) => {
     if (!dateString) return null;
