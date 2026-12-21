@@ -59,27 +59,79 @@ function decodeXml(text: string): string {
     .replace(/&amp;/g, "&")
 }
 
-/** Vidéos d'une playlist (ou des uploads d'une chaîne), lues dans le flux RSS public — sans clé API. */
-export async function getPlaylistVideos(playlistId: string, limit = 8): Promise<YouTubeVideo[]> {
+/** Nombre maximal de vidéos d'une chaîne à afficher quand on veut « toutes » ses vidéos. */
+export const ALL_VIDEOS_LIMIT = 500
+
+/** Vidéos d'une playlist, et si la liste est complète (API) ou limitée aux 15 dernières (flux public). */
+export interface PlaylistVideos {
+  videos: YouTubeVideo[]
+  complete: boolean
+}
+
+/**
+ * Liste complète via l'extension WordPress « EGC – Vidéos YouTube » (API YouTube Data v3).
+ * Active seulement si une clé API est saisie dans WordPress (Réglages > Vidéos YouTube) ;
+ * la clé reste dans WordPress. null : pas de clé, extension absente ou échec.
+ */
+async function getPlaylistVideosFromWordPress(playlistId: string, limit: number): Promise<YouTubeVideo[] | null> {
+  const base = (process.env.NEXT_PUBLIC_WORDPRESS_API_URL || "").replace(/\/wp-json\/wp\/v2\/?$/, "")
+  if (!base) return null
   try {
-    const res = await fetch(
-      `https://www.youtube.com/feeds/videos.xml?playlist_id=${encodeURIComponent(playlistId)}`,
-      { next: { revalidate: 3600 } },
-    )
-    if (!res.ok) return []
-    const xml = await res.text()
-    return xml
-      .split("<entry>")
-      .slice(1)
-      .map((entry) => ({
-        videoId: entry.match(/<yt:videoId>([\w-]{11})<\/yt:videoId>/)?.[1] ?? "",
-        title: decodeXml(entry.match(/<title>([^<]*)<\/title>/)?.[1] ?? ""),
-      }))
-      .filter((v) => v.videoId)
-      .slice(0, limit)
+    const params = new URLSearchParams({ playlist: playlistId, limit: String(limit) })
+    const res = await fetch(`${base}/wp-json/egc/v1/youtube-playlist?${params}`, { next: { revalidate: 3600 } })
+    if (!res.ok) return null
+    const data = (await res.json()) as { enabled?: boolean; error?: boolean; videos?: YouTubeVideo[] }
+    if (!data.enabled || data.error || !Array.isArray(data.videos) || data.videos.length === 0) return null
+    return data.videos.filter((v) => /^[\w-]{11}$/.test(v.videoId)).slice(0, limit)
   } catch {
-    return []
+    return null
   }
+}
+
+/**
+ * Flux RSS public de YouTube (15 dernières vidéos). Il répond souvent 503 par intermittence :
+ * plusieurs tentatives, chacune sur une adresse distincte (Next.js ne met en cache que les réponses 200).
+ */
+async function getPlaylistVideosFromFeed(playlistId: string, limit: number): Promise<YouTubeVideo[]> {
+  for (let attempt = 0; attempt < 4; attempt++) {
+    try {
+      const retry = attempt > 0 ? `&_essai=${attempt}` : ""
+      const res = await fetch(
+        `https://www.youtube.com/feeds/videos.xml?playlist_id=${encodeURIComponent(playlistId)}${retry}`,
+        { next: { revalidate: 3600 } },
+      )
+      if (res.ok) {
+        const xml = await res.text()
+        return xml
+          .split("<entry>")
+          .slice(1)
+          .map((entry) => ({
+            videoId: entry.match(/<yt:videoId>([\w-]{11})<\/yt:videoId>/)?.[1] ?? "",
+            title: decodeXml(entry.match(/<title>([^<]*)<\/title>/)?.[1] ?? ""),
+          }))
+          .filter((v) => v.videoId)
+          .slice(0, limit)
+      }
+    } catch {
+      // nouvelle tentative
+    }
+    await new Promise((resolve) => setTimeout(resolve, 400 * (attempt + 1)))
+  }
+  return []
+}
+
+/** Vidéos d'une playlist (ou des uploads d'une chaîne) : liste complète si possible, sinon les 15 dernières. */
+export async function getPlaylistVideosWithSource(playlistId: string, limit = 8): Promise<PlaylistVideos> {
+  // L'API ne sert que si l'on demande plus que ce que donne le flux public
+  if (limit > 15) {
+    const videos = await getPlaylistVideosFromWordPress(playlistId, limit)
+    if (videos) return { videos, complete: true }
+  }
+  return { videos: await getPlaylistVideosFromFeed(playlistId, limit), complete: false }
+}
+
+export async function getPlaylistVideos(playlistId: string, limit = 8): Promise<YouTubeVideo[]> {
+  return (await getPlaylistVideosWithSource(playlistId, limit)).videos
 }
 
 /** Titre d'une vidéo via l'oEmbed public de YouTube (chaîne vide si indisponible). */
@@ -103,12 +155,17 @@ async function getVideoTitle(videoId: string): Promise<string> {
  * - sinon, une ou plusieurs URL de vidéos (séparées par des retours à la ligne, espaces ou virgules).
  */
 export async function getYouTubeVideos(input?: string | null, limit = 8): Promise<YouTubeVideo[]> {
-  if (!input?.trim()) return []
+  return (await getYouTubeVideosWithSource(input, limit)).videos
+}
+
+/** Comme getYouTubeVideos, en indiquant si la liste de la chaîne est complète (voir getPlaylistVideosWithSource). */
+export async function getYouTubeVideosWithSource(input?: string | null, limit = 8): Promise<PlaylistVideos> {
+  if (!input?.trim()) return { videos: [], complete: false }
 
   const playlistId = parseYouTubePlaylistId(input)
   if (playlistId) {
-    const videos = await getPlaylistVideos(playlistId, limit)
-    if (videos.length > 0) return videos
+    const result = await getPlaylistVideosWithSource(playlistId, limit)
+    if (result.videos.length > 0) return result
   }
 
   const ids = [
@@ -120,7 +177,8 @@ export async function getYouTubeVideos(input?: string | null, limit = 8): Promis
     ),
   ].slice(0, limit)
 
-  return Promise.all(ids.map(async (videoId) => ({ videoId, title: await getVideoTitle(videoId) })))
+  const videos = await Promise.all(ids.map(async (videoId) => ({ videoId, title: await getVideoTitle(videoId) })))
+  return { videos, complete: true }
 }
 
 /**
@@ -161,4 +219,9 @@ export function getSelectedYouTubeVideos(
     videos.push({ videoId, title: item.titre?.trim() || (iframeTitle ? decodeXml(iframeTitle) : "") })
   }
   return videos
+}
+
+/** Titre de la rubrique automatique de la vidéothèque, selon que la liste de la chaîne est complète ou non. */
+export function channelSectionTitle(complete: boolean): string {
+  return complete ? "Toutes les vidéos de la chaîne" : "Dernières vidéos de la chaîne"
 }

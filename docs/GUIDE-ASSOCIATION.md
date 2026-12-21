@@ -46,7 +46,7 @@ En haut de l'écran d'édition d'une page, le cadre **Blocs de la page** contien
 | **Formulaire** | Formulaire de contact, ou d'inscription à la lettre d'information. |
 | **Coordonnées de contact** | Logo animé, titre, adresse e-mail mise en avant, note et jusqu'à 3 encarts colorés (page Contact). |
 | **Liste de la page** | Place de la liste sur les pages Actualités, Événements, Groupes locaux et Ressources ; sans effet ailleurs. |
-| **Vidéothèque** | Vidéos choisies, regroupées par rubrique, puis les dernières vidéos de la chaîne YouTube, et un bouton vers la chaîne. |
+| **Vidéothèque** | Vidéos choisies, regroupées par rubrique, puis toutes les vidéos de la chaîne YouTube (les 15 dernières seulement si aucune clé n'est saisie dans Réglages > Vidéos YouTube), et un bouton vers la chaîne. |
 | **Ressources à la une** | Trois ressources : celles choisies, complétées par les plus récentes. |
 | **Bandeau des partenaires** | Logos défilants : ceux des blocs « Organisations » de la page À propos cochés « Dans le bandeau des partenaires ». |
 | **Carte des groupes locaux** | Carte et trois groupes locaux. |
@@ -93,10 +93,10 @@ Les clés techniques (secrets) du site sont rangées dans les réglages du proje
 
 ## 5. Pour un développeur qui reprend le site
 
-- Code : Next.js 16 et React 19. Le dépôt contient trois branches : `dev` (travail en cours), `sas-prod` (production : chaque envoi est mis en ligne par Vercel), `main` (copie de référence).
+- Code : Next.js 16 et React 19. Le dépôt contient trois branches : `dev` (travail en cours), `sas-prod` (sas de validation : préversion Vercel), `main` (production : chaque envoi est mis en ligne par Vercel). Les trois sont alignées après chaque mise en ligne.
 - Les contenus viennent de l'API REST de WordPress (`lib/wordpress.ts`). Les pages se mettent à jour toutes les 60 secondes ; WordPress peut aussi demander une mise à jour immédiate via `/api/revalidate`.
 - Variables d'environnement (sur Vercel) : `NEXT_PUBLIC_WORDPRESS_API_URL`, `NEXT_PUBLIC_SITE_URL`, `WP_PREVIEW_SECRET`, `REVALIDATE_SECRET`, `WP_FORMS_SECRET`, `GOOGLE_MAPS_API_KEY`, `GA_ID`, `CLARITY_ID`.
-- Extensions WordPress propres au site, dans `wordpress-integration/` : envoi des formulaires (`egc-forms-mailer.php`), prévisualisation (`egc-preview.php`), titres des blocs dans l'éditeur (`egc-blocs.php`), titres des pages d'archives (`titres-pages-darchives-endpoint.php`).
+- Extensions WordPress propres au site, dans `wordpress-integration/` : envoi des formulaires (`egc-forms-mailer.php`), prévisualisation (`egc-preview.php`), titres des blocs dans l'éditeur (`egc-blocs.php`), liste complète des vidéos de la chaîne via l'API YouTube (`egc-youtube.php`, clé saisie dans Réglages > Vidéos YouTube, jamais transmise au site public), titres des pages d'archives (`titres-pages-darchives-endpoint.php`).
 - Groupes de champs ACF ajoutés pour l'accueil et la vidéothèque : fichiers `acf-*.json` du même dossier (ACF > Outils > Importer).
 - Blocs de page : contenu flexible ACF `blocs` sur toutes les pages. Le groupe de champs est généré par `wordpress-integration/build-acf-blocs.py` (→ `acf-blocs.json`) ; le rendu est dans `components/blocks/` (types dans `lib/blocks.ts`). Ajouter un type de bloc = une entrée dans le script Python, un type dans `lib/blocks.ts`, un composant et un cas dans `components/blocks/block-page.tsx`. Une page WordPress sans route dédiée et avec des blocs est servie par `app/[slug]/page.tsx`.
 - Reprise du contenu historique en blocs : `wordpress-integration/migrate-blocs.py` (lit l'API publique, écrit un JSON à envoyer en POST sur `/wp-json/wp/v2/pages/{id}` avec un compte éditeur). Sans blocs, les pages retombent sur leurs anciens champs.

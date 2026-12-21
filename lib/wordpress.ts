@@ -1044,40 +1044,37 @@ export async function getResource(
   return Array.isArray(data) && data.length > 0 ? data[0] : null;
 }
 
+/**
+ * Page WordPress par son identifiant (slug) ; null si elle n'existe pas.
+ * WP Engine renvoie parfois des erreurs 500 passagères : trois tentatives. Si WordPress reste
+ * injoignable, l'erreur est levée plutôt que de renvoyer null : en régénération, Next.js garde
+ * alors la dernière version publiée de la page au lieu d'afficher une page vide.
+ */
 export async function getPageBySlug(slug: string): Promise<any | null> {
   const preview = await getPreviewContent("page", { slug })
   if (preview) return preview
-  try {
-    const response = await fetch(
-      `${WP_API_URL}/pages?slug=${slug}&acf_format=standard`,
-      {
+  const url = `${WP_API_URL}/pages?slug=${encodeURIComponent(slug)}&acf_format=standard`
+  let lastError = ""
+  for (let attempt = 0; attempt < 3; attempt++) {
+    if (attempt > 0) await new Promise((resolve) => setTimeout(resolve, 500 * 2 ** (attempt - 1)))
+    try {
+      // Adresse distincte à chaque essai : Next.js mémorise les requêtes identiques d'un même rendu
+      const response = await fetch(attempt > 0 ? `${url}&_essai=${attempt}` : url, {
         next: { revalidate: 60 },
-        headers: {
-          Accept: "application/json",
-          "Content-Type": "application/json",
-        },
-      },
-    );
-
-    if (!response.ok) {
-      return null;
+        headers: { Accept: "application/json" },
+      })
+      if (response.status >= 500) {
+        lastError = `statut ${response.status}`
+        continue
+      }
+      if (!response.ok) return null
+      const pages = await validateJsonResponse(response)
+      return Array.isArray(pages) && pages.length > 0 ? pages[0] : null
+    } catch (error) {
+      lastError = error instanceof Error ? error.message : String(error)
     }
-
-    const pages = await validateJsonResponse(response);
-
-    if (Array.isArray(pages) && pages.length > 0) {
-      const page = pages[0];
-      console.warn(`[v0] Page "${slug}" loaded successfully`);
-      return page;
-    }
-
-    return null;
-  } catch (error) {
-    console.warn(
-      `[v0] Could not fetch page "${slug}", trying alternative methods...`,
-    );
-    return null;
   }
+  throw new Error(`WordPress injoignable pour la page « ${slug} » (${lastError})`)
 }
 
 export async function getHomePageData(): Promise<HomePageData | null> {
@@ -1368,7 +1365,6 @@ export async function getSocialLinks(): Promise<any[]> {
 
   const data = await response.json();
 
-  console.log(data)
   // On attend data.acf.reseaux_sociaux (tableau)
   const socialLinks = data?.acf?.reseaux_sociaux || [];
   return Array.isArray(socialLinks) ? socialLinks : [];

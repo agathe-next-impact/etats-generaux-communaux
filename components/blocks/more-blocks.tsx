@@ -7,7 +7,7 @@ import { BandeauSynthese } from "@/components/bandeau-synthese"
 import { YouTubeFacade } from "@/components/youtube-facade"
 import { ParticiperForm } from "@/app/participer/participer-form"
 import { NewsletterForm } from "@/app/newsletter/newsletter-form"
-import { getSelectedYouTubeVideos, getYouTubeVideos, type YouTubeVideo } from "@/lib/embeds"
+import { ALL_VIDEOS_LIMIT, channelSectionTitle, getSelectedYouTubeVideos, getYouTubeVideosWithSource, type YouTubeVideo } from "@/lib/embeds"
 import {
   CYCLE_COLORS,
   isChecked,
@@ -199,8 +199,6 @@ export function FormulaireBlockView({ block }: { block: FormulaireBlock }) {
   )
 }
 
-/** Le flux public de YouTube ne donne que les 15 dernières vidéos de la chaîne. */
-const CHANNEL_LIMIT = 15
 
 /** Vidéothèque : vidéos choisies, regroupées par rubrique, puis dernières vidéos de la chaîne */
 export async function VideothequeBlockView({ block }: { block: VideothequeBlock }) {
@@ -216,9 +214,9 @@ export async function VideothequeBlockView({ block }: { block: VideothequeBlock 
 
   if (isChecked(block.afficher_chaine, true) && block.chaine_youtube?.trim()) {
     const listed = new Set(groups.flatMap((g) => g.videos.map((v) => v.videoId)))
-    const channel = await getYouTubeVideos(block.chaine_youtube, CHANNEL_LIMIT)
-    const others = channel.filter((v) => !listed.has(v.videoId))
-    if (others.length > 0) groups.push({ title: "Dernières vidéos de la chaîne", videos: others })
+    const channel = await getYouTubeVideosWithSource(block.chaine_youtube, ALL_VIDEOS_LIMIT)
+    const others = channel.videos.filter((v) => !listed.has(v.videoId))
+    if (others.length > 0) groups.push({ title: channelSectionTitle(channel.complete), videos: others })
   }
 
   const channelLink = block.lien_chaine && typeof block.lien_chaine === "object" ? block.lien_chaine : null

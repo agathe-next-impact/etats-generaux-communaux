@@ -4,7 +4,7 @@ import Link from "next/link"
 import type { Metadata } from "next"
 import { ArrowUpRight } from "lucide-react"
 import { decodeHtmlEntities, getHomePageData, getPageBySlug } from "@/lib/wordpress"
-import { getSelectedYouTubeVideos, getYouTubeVideos, type YouTubeVideo } from "@/lib/embeds"
+import { ALL_VIDEOS_LIMIT, channelSectionTitle, getSelectedYouTubeVideos, getYouTubeVideosWithSource, type YouTubeVideo } from "@/lib/embeds"
 import { YouTubeFacade } from "@/components/youtube-facade"
 import { BlockPage, getPageBlocks } from "@/components/blocks/block-page"
 
@@ -15,8 +15,6 @@ export const metadata: Metadata = {
   alternates: { canonical: "/videos" },
 }
 
-/** Le flux public de YouTube ne donne que les 15 dernières vidéos de la chaîne. */
-const CHANNEL_LIMIT = 15
 
 /** Champs ACF de la page WordPress « videos » (import wordpress-integration/acf-videotheque.json). */
 interface VideothequeACF {
@@ -60,9 +58,9 @@ export default async function VideosPage() {
   const showChannel = acf.afficher_chaine === undefined || acf.afficher_chaine === null || [true, 1, "1"].includes(acf.afficher_chaine)
   if (showChannel) {
     const listed = new Set(groups.flatMap((g) => g.videos.map((v) => v.videoId)))
-    const channel = await getYouTubeVideos(home?.acf?.section_hero?.playlist_youtube, CHANNEL_LIMIT)
-    const others = channel.filter((v) => !listed.has(v.videoId))
-    if (others.length > 0) groups.push({ title: "Dernières vidéos de la chaîne", videos: others })
+    const channel = await getYouTubeVideosWithSource(home?.acf?.section_hero?.playlist_youtube, ALL_VIDEOS_LIMIT)
+    const others = channel.videos.filter((v) => !listed.has(v.videoId))
+    if (others.length > 0) groups.push({ title: channelSectionTitle(channel.complete), videos: others })
   }
 
   const title = page?.title?.rendered ? decodeHtmlEntities(page.title.rendered) : "Toutes nos vidéos"

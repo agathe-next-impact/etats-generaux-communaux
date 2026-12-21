@@ -23,7 +23,7 @@ import { getSelectedYouTubeVideos, getYouTubeVideos } from "@/lib/embeds"
 import { resolveHomeSections, type HomeSection, type SectionTexts } from "@/lib/home-sections"
 import { linkTargetProps } from "@/lib/links"
 import RessourcesBannerHomepage from "@/components/ressources-banner-homepage"
-import { BlockPage } from "@/components/blocks/block-page"
+import { BlockPage, getPageBlocks } from "@/components/blocks/block-page"
 import { visibleBlocks } from "@/lib/blocks"
 
 async function UpcomingEvents({ texts }: { texts?: SectionTexts }) {
@@ -201,6 +201,10 @@ const mapFallback = (
  * événements à venir, réseaux sociaux.
  */
 export default async function HomePage() {
+  // Blocs lus en premier : si WordPress est injoignable, l'erreur garde la dernière version publiée
+  const homeBlocks = await getPageBlocks("accueil")
+  if (homeBlocks.length > 0) return <BlockPage blocks={homeBlocks} pageTitle="Les états généraux communaux" />
+
   const [homePageData, archiveOptions] = await Promise.all([getHomePageData(), getArchivePageTitles()])
   const acf = homePageData?.acf
   // Page composée de blocs dans WordPress ; sinon, ancien rendu à partir des champs historiques
