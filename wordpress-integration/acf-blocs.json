@@ -1,0 +1,1363 @@
+[
+  {
+    "key": "group_egc_blocs",
+    "title": "Blocs de la page",
+    "fields": [
+      {
+        "key": "field_egc_blocs",
+        "label": "Blocs de la page",
+        "name": "blocs",
+        "type": "flexible_content",
+        "instructions": "La page est composée de ces blocs, dans cet ordre. « Ajouter un bloc » propose tous les types ; faites glisser un bloc par sa poignée pour le déplacer ; « Afficher : Non » le masque sans perdre son contenu. Le premier en-tête est le titre principal de la page.",
+        "layouts": {
+          "layout_egc_b_entete": {
+            "key": "layout_egc_b_entete",
+            "name": "entete",
+            "label": "En-tête de page",
+            "display": "block",
+            "sub_fields": [
+              {
+                "key": "field_egc_b_entete_afficher",
+                "label": "Afficher",
+                "name": "afficher",
+                "type": "true_false",
+                "ui": 1,
+                "default_value": 1,
+                "ui_on_text": "Oui",
+                "ui_off_text": "Non",
+                "instructions": "« Non » masque le bloc sans perdre son contenu.",
+                "wrapper": {
+                  "width": "25"
+                }
+              },
+              {
+                "key": "field_egc_b_entete_presentation",
+                "label": "Présentation",
+                "name": "presentation",
+                "type": "select",
+                "choices": {
+                  "centree": "Centrée (pages intérieures)",
+                  "encadree": "Encadrée, avec vidéos à côté (accueil)"
+                },
+                "default_value": "centree",
+                "return_format": "value",
+                "wrapper": {
+                  "width": "75"
+                }
+              },
+              {
+                "key": "field_egc_b_entete_badge",
+                "label": "Badge (petit texte au-dessus du titre)",
+                "name": "badge",
+                "type": "text",
+                "wrapper": {
+                  "width": "50"
+                }
+              },
+              {
+                "key": "field_egc_b_entete_titre",
+                "label": "Titre",
+                "name": "titre",
+                "type": "text",
+                "wrapper": {
+                  "width": "50"
+                },
+                "instructions": "Le premier en-tête de la page est son titre principal."
+              },
+              {
+                "key": "field_egc_b_entete_sous_titre",
+                "label": "Sous-titre",
+                "name": "sous_titre",
+                "type": "text",
+                "wrapper": {
+                  "width": "100"
+                }
+              },
+              {
+                "key": "field_egc_b_entete_chapeau",
+                "label": "Chapeau",
+                "name": "chapeau",
+                "type": "textarea",
+                "rows": 3,
+                "new_lines": ""
+              },
+              {
+                "key": "field_egc_b_entete_boutons",
+                "label": "Boutons",
+                "name": "boutons",
+                "type": "repeater",
+                "layout": "table",
+                "button_label": "Ajouter un bouton",
+                "max": 3,
+                "sub_fields": [
+                  {
+                    "key": "field_egc_b_entete_btn_libelle",
+                    "label": "Libellé",
+                    "name": "libelle",
+                    "type": "text"
+                  },
+                  {
+                    "key": "field_egc_b_entete_btn_lien",
+                    "label": "Lien",
+                    "name": "lien",
+                    "type": "link",
+                    "return_format": "array"
+                  },
+                  {
+                    "key": "field_egc_b_entete_btn_style",
+                    "label": "Style",
+                    "name": "style",
+                    "type": "select",
+                    "choices": {
+                      "principal": "Principal (rouge)",
+                      "secondaire": "Secondaire (contour)"
+                    },
+                    "default_value": "principal",
+                    "return_format": "value"
+                  }
+                ]
+              },
+              {
+                "key": "field_egc_b_entete_videos",
+                "label": "Vidéos (présentation encadrée)",
+                "name": "videos",
+                "type": "repeater",
+                "layout": "table",
+                "button_label": "Ajouter une vidéo",
+                "max": 12,
+                "instructions": "Vidéos du carrousel affiché à côté du titre. Vide : les 5 dernières vidéos de la chaîne ci-dessous.",
+                "sub_fields": [
+                  {
+                    "key": "field_egc_b_entete_vid_titre",
+                    "label": "Titre",
+                    "name": "titre",
+                    "type": "text"
+                  },
+                  {
+                    "key": "field_egc_b_entete_vid_video",
+                    "label": "Vidéo YouTube",
+                    "name": "video",
+                    "type": "oembed"
+                  }
+                ]
+              },
+              {
+                "key": "field_egc_b_entete_chaine_youtube",
+                "label": "Chaîne ou playlist YouTube (identifiant ou lien)",
+                "name": "chaine_youtube",
+                "type": "text",
+                "wrapper": {
+                  "width": "50"
+                }
+              },
+              {
+                "key": "field_egc_b_entete_videos_titre",
+                "label": "Titre du carrousel",
+                "name": "videos_titre",
+                "type": "text",
+                "wrapper": {
+                  "width": "50"
+                },
+                "placeholder": "Les EGC en vidéos"
+              },
+              {
+                "key": "field_egc_b_entete_videos_sous_titre",
+                "label": "Sous-titre du carrousel",
+                "name": "videos_sous_titre",
+                "type": "text",
+                "wrapper": {
+                  "width": "50"
+                }
+              },
+              {
+                "key": "field_egc_b_entete_videos_lien_libelle",
+                "label": "Libellé du lien vers /videos",
+                "name": "videos_lien_libelle",
+                "type": "text",
+                "wrapper": {
+                  "width": "50"
+                },
+                "placeholder": "Voir toutes nos vidéos"
+              }
+            ],
+            "min": "",
+            "max": ""
+          },
+          "layout_egc_b_texte_image": {
+            "key": "layout_egc_b_texte_image",
+            "name": "texte_image",
+            "label": "Texte et image",
+            "display": "block",
+            "sub_fields": [
+              {
+                "key": "field_egc_b_texte_image_afficher",
+                "label": "Afficher",
+                "name": "afficher",
+                "type": "true_false",
+                "ui": 1,
+                "default_value": 1,
+                "ui_on_text": "Oui",
+                "ui_off_text": "Non",
+                "instructions": "« Non » masque le bloc sans perdre son contenu.",
+                "wrapper": {
+                  "width": "25"
+                }
+              },
+              {
+                "key": "field_egc_b_texte_image_position_image",
+                "label": "Image",
+                "name": "position_image",
+                "type": "select",
+                "choices": {
+                  "droite": "À droite",
+                  "gauche": "À gauche"
+                },
+                "default_value": "droite",
+                "return_format": "value",
+                "wrapper": {
+                  "width": "25"
+                }
+              },
+              {
+                "key": "field_egc_b_texte_image_titre_centre",
+                "label": "Titre centré au-dessus",
+                "name": "titre_centre",
+                "type": "true_false",
+                "ui": 1,
+                "wrapper": {
+                  "width": "25"
+                }
+              },
+              {
+                "key": "field_egc_b_texte_image_titre",
+                "label": "Titre",
+                "name": "titre",
+                "type": "text",
+                "wrapper": {
+                  "width": "50"
+                }
+              },
+              {
+                "key": "field_egc_b_texte_image_sous_titre",
+                "label": "Sous-titre",
+                "name": "sous_titre",
+                "type": "text",
+                "wrapper": {
+                  "width": "50"
+                }
+              },
+              {
+                "key": "field_egc_b_texte_image_contenu",
+                "label": "Texte",
+                "name": "contenu",
+                "type": "wysiwyg",
+                "tabs": "all",
+                "toolbar": "full",
+                "media_upload": 0
+              },
+              {
+                "key": "field_egc_b_texte_image_points",
+                "label": "Points à icône",
+                "name": "points",
+                "type": "repeater",
+                "layout": "table",
+                "button_label": "Ajouter un point",
+                "sub_fields": [
+                  {
+                    "key": "field_egc_b_texte_image_pt_icone",
+                    "label": "Icône",
+                    "name": "icone",
+                    "type": "select",
+                    "choices": {
+                      "Users": "Personnes",
+                      "Target": "Cible",
+                      "MapPin": "Lieu",
+                      "Heart": "Cœur",
+                      "FileText": "Document",
+                      "Calendar": "Calendrier",
+                      "Lightbulb": "Idée",
+                      "Megaphone": "Porte-voix",
+                      "Handshake": "Poignée de main",
+                      "Home": "Maison",
+                      "Scale": "Balance"
+                    },
+                    "allow_null": 1,
+                    "return_format": "value",
+                    "wrapper": {
+                      "width": "25"
+                    }
+                  },
+                  {
+                    "key": "field_egc_b_texte_image_pt_titre",
+                    "label": "Titre",
+                    "name": "titre",
+                    "type": "text"
+                  },
+                  {
+                    "key": "field_egc_b_texte_image_pt_texte",
+                    "label": "Texte",
+                    "name": "texte",
+                    "type": "textarea",
+                    "rows": 2
+                  }
+                ]
+              },
+              {
+                "key": "field_egc_b_texte_image_mise_en_avant",
+                "label": "Phrase mise en avant (encadré vert)",
+                "name": "mise_en_avant",
+                "type": "textarea",
+                "rows": 3,
+                "new_lines": ""
+              },
+              {
+                "key": "field_egc_b_texte_image_image",
+                "label": "Image",
+                "name": "image",
+                "type": "image",
+                "return_format": "array",
+                "preview_size": "medium"
+              }
+            ],
+            "min": "",
+            "max": ""
+          },
+          "layout_egc_b_encadre": {
+            "key": "layout_egc_b_encadre",
+            "name": "encadre",
+            "label": "Texte encadré",
+            "display": "block",
+            "sub_fields": [
+              {
+                "key": "field_egc_b_encadre_afficher",
+                "label": "Afficher",
+                "name": "afficher",
+                "type": "true_false",
+                "ui": 1,
+                "default_value": 1,
+                "ui_on_text": "Oui",
+                "ui_off_text": "Non",
+                "instructions": "« Non » masque le bloc sans perdre son contenu.",
+                "wrapper": {
+                  "width": "25"
+                }
+              },
+              {
+                "key": "field_egc_b_encadre_couleur",
+                "label": "Couleur",
+                "name": "couleur",
+                "type": "select",
+                "choices": {
+                  "rouge": "Rouge",
+                  "jaune": "Jaune",
+                  "vert": "Vert"
+                },
+                "default_value": "rouge",
+                "return_format": "value",
+                "wrapper": {
+                  "width": "25"
+                }
+              },
+              {
+                "key": "field_egc_b_encadre_icone",
+                "label": "Icône",
+                "name": "icone",
+                "type": "select",
+                "choices": {
+                  "Users": "Personnes",
+                  "Target": "Cible",
+                  "MapPin": "Lieu",
+                  "Heart": "Cœur",
+                  "FileText": "Document",
+                  "Calendar": "Calendrier",
+                  "Lightbulb": "Idée",
+                  "Megaphone": "Porte-voix",
+                  "Handshake": "Poignée de main",
+                  "Home": "Maison",
+                  "Scale": "Balance"
+                },
+                "allow_null": 1,
+                "return_format": "value",
+                "wrapper": {
+                  "width": "25"
+                }
+              },
+              {
+                "key": "field_egc_b_encadre_titre",
+                "label": "Titre de la section",
+                "name": "titre",
+                "type": "text",
+                "wrapper": {
+                  "width": "50"
+                }
+              },
+              {
+                "key": "field_egc_b_encadre_sous_titre",
+                "label": "Sous-titre",
+                "name": "sous_titre",
+                "type": "text",
+                "wrapper": {
+                  "width": "50"
+                }
+              },
+              {
+                "key": "field_egc_b_encadre_titre_encadre",
+                "label": "Titre dans l'encadré",
+                "name": "titre_encadre",
+                "type": "text",
+                "wrapper": {
+                  "width": "100"
+                }
+              },
+              {
+                "key": "field_egc_b_encadre_contenu",
+                "label": "Texte",
+                "name": "contenu",
+                "type": "wysiwyg",
+                "tabs": "all",
+                "toolbar": "full",
+                "media_upload": 0
+              },
+              {
+                "key": "field_egc_b_encadre_mise_en_avant",
+                "label": "Phrase mise en avant",
+                "name": "mise_en_avant",
+                "type": "textarea",
+                "rows": 3,
+                "new_lines": ""
+              },
+              {
+                "key": "field_egc_b_encadre_mise_en_avant_centree",
+                "label": "Phrase centrée",
+                "name": "mise_en_avant_centree",
+                "type": "true_false",
+                "ui": 1
+              }
+            ],
+            "min": "",
+            "max": ""
+          },
+          "layout_egc_b_cartes": {
+            "key": "layout_egc_b_cartes",
+            "name": "cartes",
+            "label": "Cartes à icônes",
+            "display": "block",
+            "sub_fields": [
+              {
+                "key": "field_egc_b_cartes_afficher",
+                "label": "Afficher",
+                "name": "afficher",
+                "type": "true_false",
+                "ui": 1,
+                "default_value": 1,
+                "ui_on_text": "Oui",
+                "ui_off_text": "Non",
+                "instructions": "« Non » masque le bloc sans perdre son contenu.",
+                "wrapper": {
+                  "width": "25"
+                }
+              },
+              {
+                "key": "field_egc_b_cartes_colonnes",
+                "label": "Cartes par ligne",
+                "name": "colonnes",
+                "type": "select",
+                "choices": {
+                  "3": "3",
+                  "4": "4"
+                },
+                "default_value": "3",
+                "return_format": "value",
+                "wrapper": {
+                  "width": "25"
+                }
+              },
+              {
+                "key": "field_egc_b_cartes_titre",
+                "label": "Titre",
+                "name": "titre",
+                "type": "text",
+                "wrapper": {
+                  "width": "50"
+                }
+              },
+              {
+                "key": "field_egc_b_cartes_sous_titre",
+                "label": "Sous-titre",
+                "name": "sous_titre",
+                "type": "text",
+                "wrapper": {
+                  "width": "50"
+                }
+              },
+              {
+                "key": "field_egc_b_cartes_cartes",
+                "label": "Cartes",
+                "name": "cartes",
+                "type": "repeater",
+                "layout": "table",
+                "button_label": "Ajouter une carte",
+                "sub_fields": [
+                  {
+                    "key": "field_egc_b_cartes_c_icone",
+                    "label": "Icône",
+                    "name": "icone",
+                    "type": "select",
+                    "choices": {
+                      "Users": "Personnes",
+                      "Target": "Cible",
+                      "MapPin": "Lieu",
+                      "Heart": "Cœur",
+                      "FileText": "Document",
+                      "Calendar": "Calendrier",
+                      "Lightbulb": "Idée",
+                      "Megaphone": "Porte-voix",
+                      "Handshake": "Poignée de main",
+                      "Home": "Maison",
+                      "Scale": "Balance"
+                    },
+                    "allow_null": 1,
+                    "return_format": "value",
+                    "wrapper": {
+                      "width": "25"
+                    }
+                  },
+                  {
+                    "key": "field_egc_b_cartes_c_titre",
+                    "label": "Titre",
+                    "name": "titre",
+                    "type": "text"
+                  },
+                  {
+                    "key": "field_egc_b_cartes_c_texte",
+                    "label": "Texte",
+                    "name": "texte",
+                    "type": "textarea",
+                    "rows": 3
+                  }
+                ]
+              },
+              {
+                "key": "field_egc_b_cartes_note_titre",
+                "label": "Note en dessous : titre",
+                "name": "note_titre",
+                "type": "text",
+                "wrapper": {
+                  "width": "50"
+                }
+              },
+              {
+                "key": "field_egc_b_cartes_note_texte",
+                "label": "Note en dessous : texte",
+                "name": "note_texte",
+                "type": "textarea",
+                "rows": 3,
+                "new_lines": ""
+              }
+            ],
+            "min": "",
+            "max": ""
+          },
+          "layout_egc_b_colonnes": {
+            "key": "layout_egc_b_colonnes",
+            "name": "colonnes",
+            "label": "Colonnes",
+            "display": "block",
+            "sub_fields": [
+              {
+                "key": "field_egc_b_colonnes_afficher",
+                "label": "Afficher",
+                "name": "afficher",
+                "type": "true_false",
+                "ui": 1,
+                "default_value": 1,
+                "ui_on_text": "Oui",
+                "ui_off_text": "Non",
+                "instructions": "« Non » masque le bloc sans perdre son contenu.",
+                "wrapper": {
+                  "width": "25"
+                }
+              },
+              {
+                "key": "field_egc_b_colonnes_titre",
+                "label": "Titre",
+                "name": "titre",
+                "type": "text",
+                "wrapper": {
+                  "width": "75"
+                }
+              },
+              {
+                "key": "field_egc_b_colonnes_colonnes",
+                "label": "Colonnes",
+                "name": "colonnes",
+                "type": "repeater",
+                "layout": "block",
+                "button_label": "Ajouter une colonne",
+                "max": 3,
+                "sub_fields": [
+                  {
+                    "key": "field_egc_b_colonnes_col_pastille",
+                    "label": "Pastille (1 caractère, ex. ✓)",
+                    "name": "pastille",
+                    "type": "text",
+                    "maxlength": 2,
+                    "wrapper": {
+                      "width": "25"
+                    }
+                  },
+                  {
+                    "key": "field_egc_b_colonnes_col_couleur",
+                    "label": "Couleur",
+                    "name": "couleur",
+                    "type": "select",
+                    "choices": {
+                      "rouge": "Rouge",
+                      "jaune": "Jaune",
+                      "vert": "Vert"
+                    },
+                    "default_value": "vert",
+                    "return_format": "value",
+                    "wrapper": {
+                      "width": "25"
+                    }
+                  },
+                  {
+                    "key": "field_egc_b_colonnes_col_titre",
+                    "label": "Titre",
+                    "name": "titre",
+                    "type": "text",
+                    "wrapper": {
+                      "width": "50"
+                    }
+                  },
+                  {
+                    "key": "field_egc_b_colonnes_col_texte",
+                    "label": "Texte",
+                    "name": "texte",
+                    "type": "textarea",
+                    "rows": 4
+                  }
+                ]
+              }
+            ],
+            "min": "",
+            "max": ""
+          },
+          "layout_egc_b_aide_contact": {
+            "key": "layout_egc_b_aide_contact",
+            "name": "aide_contact",
+            "label": "Aide et contact",
+            "display": "block",
+            "sub_fields": [
+              {
+                "key": "field_egc_b_aide_contact_afficher",
+                "label": "Afficher",
+                "name": "afficher",
+                "type": "true_false",
+                "ui": 1,
+                "default_value": 1,
+                "ui_on_text": "Oui",
+                "ui_off_text": "Non",
+                "instructions": "« Non » masque le bloc sans perdre son contenu.",
+                "wrapper": {
+                  "width": "25"
+                }
+              },
+              {
+                "key": "field_egc_b_aide_contact_titre",
+                "label": "Titre",
+                "name": "titre",
+                "type": "text",
+                "wrapper": {
+                  "width": "75"
+                }
+              },
+              {
+                "key": "field_egc_b_aide_contact_contenu",
+                "label": "Texte",
+                "name": "contenu",
+                "type": "wysiwyg",
+                "tabs": "all",
+                "toolbar": "full",
+                "media_upload": 0
+              },
+              {
+                "key": "field_egc_b_aide_contact_note",
+                "label": "",
+                "name": "note",
+                "type": "message",
+                "message": "Le bouton « Nous écrire » mène toujours à la page Contact.",
+                "new_lines": ""
+              },
+              {
+                "key": "field_egc_b_aide_contact_site_url",
+                "label": "Site web (adresse)",
+                "name": "site_url",
+                "type": "text",
+                "wrapper": {
+                  "width": "50"
+                }
+              },
+              {
+                "key": "field_egc_b_aide_contact_site_texte",
+                "label": "Site web (libellé du bouton)",
+                "name": "site_texte",
+                "type": "text",
+                "wrapper": {
+                  "width": "50"
+                }
+              },
+              {
+                "key": "field_egc_b_aide_contact_telephone",
+                "label": "Téléphone",
+                "name": "telephone",
+                "type": "text",
+                "wrapper": {
+                  "width": "50"
+                },
+                "instructions": "Le bouton n'apparaît que si le champ contient un vrai numéro."
+              },
+              {
+                "key": "field_egc_b_aide_contact_telephone_texte",
+                "label": "Téléphone (libellé du bouton)",
+                "name": "telephone_texte",
+                "type": "text",
+                "wrapper": {
+                  "width": "50"
+                }
+              }
+            ],
+            "min": "",
+            "max": ""
+          },
+          "layout_egc_b_appel_action": {
+            "key": "layout_egc_b_appel_action",
+            "name": "appel_action",
+            "label": "Appel à l'action",
+            "display": "block",
+            "sub_fields": [
+              {
+                "key": "field_egc_b_appel_action_afficher",
+                "label": "Afficher",
+                "name": "afficher",
+                "type": "true_false",
+                "ui": 1,
+                "default_value": 1,
+                "ui_on_text": "Oui",
+                "ui_off_text": "Non",
+                "instructions": "« Non » masque le bloc sans perdre son contenu.",
+                "wrapper": {
+                  "width": "25"
+                }
+              },
+              {
+                "key": "field_egc_b_appel_action_titre",
+                "label": "Titre",
+                "name": "titre",
+                "type": "text",
+                "wrapper": {
+                  "width": "75"
+                }
+              },
+              {
+                "key": "field_egc_b_appel_action_chapeau",
+                "label": "Chapeau (en gras)",
+                "name": "chapeau",
+                "type": "textarea",
+                "rows": 3,
+                "new_lines": ""
+              },
+              {
+                "key": "field_egc_b_appel_action_texte",
+                "label": "Texte",
+                "name": "texte",
+                "type": "wysiwyg",
+                "tabs": "all",
+                "toolbar": "full",
+                "media_upload": 0
+              },
+              {
+                "key": "field_egc_b_appel_action_boutons",
+                "label": "Boutons",
+                "name": "boutons",
+                "type": "repeater",
+                "layout": "table",
+                "button_label": "Ajouter un bouton",
+                "max": 3,
+                "sub_fields": [
+                  {
+                    "key": "field_egc_b_appel_action_btn_libelle",
+                    "label": "Libellé",
+                    "name": "libelle",
+                    "type": "text"
+                  },
+                  {
+                    "key": "field_egc_b_appel_action_btn_lien",
+                    "label": "Lien",
+                    "name": "lien",
+                    "type": "link",
+                    "return_format": "array"
+                  },
+                  {
+                    "key": "field_egc_b_appel_action_btn_style",
+                    "label": "Style",
+                    "name": "style",
+                    "type": "select",
+                    "choices": {
+                      "principal": "Principal (rouge)",
+                      "secondaire": "Secondaire (contour)"
+                    },
+                    "default_value": "principal",
+                    "return_format": "value"
+                  }
+                ]
+              }
+            ],
+            "min": "",
+            "max": ""
+          },
+          "layout_egc_b_texte": {
+            "key": "layout_egc_b_texte",
+            "name": "texte",
+            "label": "Texte libre",
+            "display": "block",
+            "sub_fields": [
+              {
+                "key": "field_egc_b_texte_afficher",
+                "label": "Afficher",
+                "name": "afficher",
+                "type": "true_false",
+                "ui": 1,
+                "default_value": 1,
+                "ui_on_text": "Oui",
+                "ui_off_text": "Non",
+                "instructions": "« Non » masque le bloc sans perdre son contenu.",
+                "wrapper": {
+                  "width": "25"
+                }
+              },
+              {
+                "key": "field_egc_b_texte_titre",
+                "label": "Titre",
+                "name": "titre",
+                "type": "text",
+                "wrapper": {
+                  "width": "75"
+                }
+              },
+              {
+                "key": "field_egc_b_texte_sous_titre",
+                "label": "Sous-titre",
+                "name": "sous_titre",
+                "type": "text",
+                "wrapper": {
+                  "width": "100"
+                }
+              },
+              {
+                "key": "field_egc_b_texte_contenu",
+                "label": "Texte",
+                "name": "contenu",
+                "type": "wysiwyg",
+                "tabs": "all",
+                "toolbar": "full",
+                "media_upload": 0
+              }
+            ],
+            "min": "",
+            "max": ""
+          },
+          "layout_egc_b_frise": {
+            "key": "layout_egc_b_frise",
+            "name": "frise",
+            "label": "Frise chronologique",
+            "display": "block",
+            "sub_fields": [
+              {
+                "key": "field_egc_b_frise_afficher",
+                "label": "Afficher",
+                "name": "afficher",
+                "type": "true_false",
+                "ui": 1,
+                "default_value": 1,
+                "ui_on_text": "Oui",
+                "ui_off_text": "Non",
+                "instructions": "« Non » masque le bloc sans perdre son contenu.",
+                "wrapper": {
+                  "width": "25"
+                }
+              },
+              {
+                "key": "field_egc_b_frise_sens",
+                "label": "Sens",
+                "name": "sens",
+                "type": "select",
+                "choices": {
+                  "horizontal": "Horizontale",
+                  "vertical": "Verticale"
+                },
+                "default_value": "horizontal",
+                "return_format": "value",
+                "wrapper": {
+                  "width": "25"
+                }
+              },
+              {
+                "key": "field_egc_b_frise_titre",
+                "label": "Titre",
+                "name": "titre",
+                "type": "text",
+                "wrapper": {
+                  "width": "50"
+                }
+              },
+              {
+                "key": "field_egc_b_frise_sous_titre",
+                "label": "Sous-titre",
+                "name": "sous_titre",
+                "type": "text",
+                "wrapper": {
+                  "width": "50"
+                }
+              },
+              {
+                "key": "field_egc_b_frise_etapes",
+                "label": "Étapes",
+                "name": "etapes",
+                "type": "repeater",
+                "layout": "block",
+                "button_label": "Ajouter une étape",
+                "sub_fields": [
+                  {
+                    "key": "field_egc_b_frise_e_libelle",
+                    "label": "Date et intitulé",
+                    "name": "libelle",
+                    "type": "text",
+                    "wrapper": {
+                      "width": "50"
+                    }
+                  },
+                  {
+                    "key": "field_egc_b_frise_e_lien",
+                    "label": "Lien",
+                    "name": "lien",
+                    "type": "link",
+                    "return_format": "array",
+                    "wrapper": {
+                      "width": "25"
+                    }
+                  },
+                  {
+                    "key": "field_egc_b_frise_e_icone",
+                    "label": "Icône",
+                    "name": "icone",
+                    "type": "image",
+                    "return_format": "array",
+                    "preview_size": "thumbnail",
+                    "wrapper": {
+                      "width": "25"
+                    }
+                  },
+                  {
+                    "key": "field_egc_b_frise_e_texte",
+                    "label": "Texte",
+                    "name": "texte",
+                    "type": "textarea",
+                    "rows": 3
+                  }
+                ]
+              }
+            ],
+            "min": "",
+            "max": ""
+          },
+          "layout_egc_b_ressources": {
+            "key": "layout_egc_b_ressources",
+            "name": "ressources",
+            "label": "Ressources à la une",
+            "display": "block",
+            "sub_fields": [
+              {
+                "key": "field_egc_b_ressources_afficher",
+                "label": "Afficher",
+                "name": "afficher",
+                "type": "true_false",
+                "ui": 1,
+                "default_value": 1,
+                "ui_on_text": "Oui",
+                "ui_off_text": "Non",
+                "instructions": "« Non » masque le bloc sans perdre son contenu.",
+                "wrapper": {
+                  "width": "25"
+                }
+              },
+              {
+                "key": "field_egc_b_ressources_note",
+                "label": "",
+                "name": "note",
+                "type": "message",
+                "message": "Les ressources choisies ci-dessous, complétées par les plus récentes (3 au total).",
+                "new_lines": "",
+                "wrapper": {
+                  "width": "75"
+                }
+              },
+              {
+                "key": "field_egc_b_ressources_titre",
+                "label": "Titre",
+                "name": "titre",
+                "type": "text",
+                "wrapper": {
+                  "width": "50"
+                },
+                "placeholder": "Vide : titre par défaut"
+              },
+              {
+                "key": "field_egc_b_ressources_sous_titre",
+                "label": "Sous-titre",
+                "name": "sous_titre",
+                "type": "text",
+                "wrapper": {
+                  "width": "50"
+                },
+                "placeholder": "Vide : texte par défaut"
+              },
+              {
+                "key": "field_egc_b_ressources_bouton",
+                "label": "Bouton",
+                "name": "bouton",
+                "type": "link",
+                "return_format": "array",
+                "instructions": "Facultatif. Vide : bouton par défaut."
+              },
+              {
+                "key": "field_egc_b_ressources_selection",
+                "label": "Ressources choisies",
+                "name": "selection",
+                "type": "relationship",
+                "post_type": [
+                  "ressource"
+                ],
+                "filters": [
+                  "search"
+                ],
+                "max": 3,
+                "return_format": "id"
+              }
+            ],
+            "min": "",
+            "max": ""
+          },
+          "layout_egc_b_partenaires": {
+            "key": "layout_egc_b_partenaires",
+            "name": "partenaires",
+            "label": "Bandeau des partenaires",
+            "display": "block",
+            "sub_fields": [
+              {
+                "key": "field_egc_b_partenaires_afficher",
+                "label": "Afficher",
+                "name": "afficher",
+                "type": "true_false",
+                "ui": 1,
+                "default_value": 1,
+                "ui_on_text": "Oui",
+                "ui_off_text": "Non",
+                "instructions": "« Non » masque le bloc sans perdre son contenu.",
+                "wrapper": {
+                  "width": "25"
+                }
+              },
+              {
+                "key": "field_egc_b_partenaires_note",
+                "label": "",
+                "name": "note",
+                "type": "message",
+                "message": "Logos défilants, tirés des partenaires de la page À propos.",
+                "new_lines": "",
+                "wrapper": {
+                  "width": "75"
+                }
+              },
+              {
+                "key": "field_egc_b_partenaires_titre",
+                "label": "Titre",
+                "name": "titre",
+                "type": "text",
+                "wrapper": {
+                  "width": "50"
+                },
+                "placeholder": "Vide : titre par défaut"
+              }
+            ],
+            "min": "",
+            "max": ""
+          },
+          "layout_egc_b_carte_groupes": {
+            "key": "layout_egc_b_carte_groupes",
+            "name": "carte_groupes",
+            "label": "Carte des groupes locaux",
+            "display": "block",
+            "sub_fields": [
+              {
+                "key": "field_egc_b_carte_groupes_afficher",
+                "label": "Afficher",
+                "name": "afficher",
+                "type": "true_false",
+                "ui": 1,
+                "default_value": 1,
+                "ui_on_text": "Oui",
+                "ui_off_text": "Non",
+                "instructions": "« Non » masque le bloc sans perdre son contenu.",
+                "wrapper": {
+                  "width": "25"
+                }
+              },
+              {
+                "key": "field_egc_b_carte_groupes_note",
+                "label": "",
+                "name": "note",
+                "type": "message",
+                "message": "Carte et trois groupes locaux ; la liste se gère dans « Groupes locaux ».",
+                "new_lines": "",
+                "wrapper": {
+                  "width": "75"
+                }
+              },
+              {
+                "key": "field_egc_b_carte_groupes_titre",
+                "label": "Titre",
+                "name": "titre",
+                "type": "text",
+                "wrapper": {
+                  "width": "50"
+                },
+                "placeholder": "Vide : titre par défaut"
+              },
+              {
+                "key": "field_egc_b_carte_groupes_sous_titre",
+                "label": "Sous-titre",
+                "name": "sous_titre",
+                "type": "text",
+                "wrapper": {
+                  "width": "50"
+                },
+                "placeholder": "Vide : texte par défaut"
+              },
+              {
+                "key": "field_egc_b_carte_groupes_bouton",
+                "label": "Bouton",
+                "name": "bouton",
+                "type": "link",
+                "return_format": "array",
+                "instructions": "Facultatif. Vide : bouton par défaut."
+              }
+            ],
+            "min": "",
+            "max": ""
+          },
+          "layout_egc_b_actualites": {
+            "key": "layout_egc_b_actualites",
+            "name": "actualites",
+            "label": "Dernières actualités",
+            "display": "block",
+            "sub_fields": [
+              {
+                "key": "field_egc_b_actualites_afficher",
+                "label": "Afficher",
+                "name": "afficher",
+                "type": "true_false",
+                "ui": 1,
+                "default_value": 1,
+                "ui_on_text": "Oui",
+                "ui_off_text": "Non",
+                "instructions": "« Non » masque le bloc sans perdre son contenu.",
+                "wrapper": {
+                  "width": "25"
+                }
+              },
+              {
+                "key": "field_egc_b_actualites_note",
+                "label": "",
+                "name": "note",
+                "type": "message",
+                "message": "Les 3 derniers articles publiés.",
+                "new_lines": "",
+                "wrapper": {
+                  "width": "75"
+                }
+              },
+              {
+                "key": "field_egc_b_actualites_titre",
+                "label": "Titre",
+                "name": "titre",
+                "type": "text",
+                "wrapper": {
+                  "width": "50"
+                },
+                "placeholder": "Vide : titre par défaut"
+              },
+              {
+                "key": "field_egc_b_actualites_sous_titre",
+                "label": "Sous-titre",
+                "name": "sous_titre",
+                "type": "text",
+                "wrapper": {
+                  "width": "50"
+                },
+                "placeholder": "Vide : texte par défaut"
+              },
+              {
+                "key": "field_egc_b_actualites_bouton",
+                "label": "Bouton",
+                "name": "bouton",
+                "type": "link",
+                "return_format": "array",
+                "instructions": "Facultatif. Vide : bouton par défaut."
+              }
+            ],
+            "min": "",
+            "max": ""
+          },
+          "layout_egc_b_evenements": {
+            "key": "layout_egc_b_evenements",
+            "name": "evenements",
+            "label": "Événements à venir",
+            "display": "block",
+            "sub_fields": [
+              {
+                "key": "field_egc_b_evenements_afficher",
+                "label": "Afficher",
+                "name": "afficher",
+                "type": "true_false",
+                "ui": 1,
+                "default_value": 1,
+                "ui_on_text": "Oui",
+                "ui_off_text": "Non",
+                "instructions": "« Non » masque le bloc sans perdre son contenu.",
+                "wrapper": {
+                  "width": "25"
+                }
+              },
+              {
+                "key": "field_egc_b_evenements_note",
+                "label": "",
+                "name": "note",
+                "type": "message",
+                "message": "Les 3 prochains événements ; le bloc disparaît s'il n'y en a aucun.",
+                "new_lines": "",
+                "wrapper": {
+                  "width": "75"
+                }
+              },
+              {
+                "key": "field_egc_b_evenements_titre",
+                "label": "Titre",
+                "name": "titre",
+                "type": "text",
+                "wrapper": {
+                  "width": "50"
+                },
+                "placeholder": "Vide : titre par défaut"
+              },
+              {
+                "key": "field_egc_b_evenements_sous_titre",
+                "label": "Sous-titre",
+                "name": "sous_titre",
+                "type": "text",
+                "wrapper": {
+                  "width": "50"
+                },
+                "placeholder": "Vide : texte par défaut"
+              },
+              {
+                "key": "field_egc_b_evenements_bouton",
+                "label": "Bouton",
+                "name": "bouton",
+                "type": "link",
+                "return_format": "array",
+                "instructions": "Facultatif. Vide : bouton par défaut."
+              }
+            ],
+            "min": "",
+            "max": ""
+          },
+          "layout_egc_b_reseaux": {
+            "key": "layout_egc_b_reseaux",
+            "name": "reseaux",
+            "label": "Réseaux sociaux",
+            "display": "block",
+            "sub_fields": [
+              {
+                "key": "field_egc_b_reseaux_afficher",
+                "label": "Afficher",
+                "name": "afficher",
+                "type": "true_false",
+                "ui": 1,
+                "default_value": 1,
+                "ui_on_text": "Oui",
+                "ui_off_text": "Non",
+                "instructions": "« Non » masque le bloc sans perdre son contenu.",
+                "wrapper": {
+                  "width": "25"
+                }
+              },
+              {
+                "key": "field_egc_b_reseaux_note",
+                "label": "",
+                "name": "note",
+                "type": "message",
+                "message": "Liens vers les réseaux définis dans les options du site.",
+                "new_lines": "",
+                "wrapper": {
+                  "width": "75"
+                }
+              },
+              {
+                "key": "field_egc_b_reseaux_titre",
+                "label": "Titre",
+                "name": "titre",
+                "type": "text",
+                "wrapper": {
+                  "width": "50"
+                },
+                "placeholder": "Vide : titre par défaut"
+              },
+              {
+                "key": "field_egc_b_reseaux_sous_titre",
+                "label": "Sous-titre",
+                "name": "sous_titre",
+                "type": "text",
+                "wrapper": {
+                  "width": "50"
+                },
+                "placeholder": "Vide : texte par défaut"
+              }
+            ],
+            "min": "",
+            "max": ""
+          }
+        },
+        "button_label": "Ajouter un bloc",
+        "min": "",
+        "max": ""
+      }
+    ],
+    "location": [
+      [
+        {
+          "param": "post_type",
+          "operator": "==",
+          "value": "page"
+        }
+      ]
+    ],
+    "menu_order": -2,
+    "position": "acf_after_title",
+    "style": "default",
+    "label_placement": "top",
+    "active": true,
+    "show_in_rest": 1
+  }
+]

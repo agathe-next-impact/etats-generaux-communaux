@@ -15,17 +15,36 @@ Une modification enregistrée dans WordPress apparaît sur le site public **en u
 
 ## 2. Ce que vous pouvez modifier dans WordPress
 
-### Page d'accueil (Pages > Accueil)
+### Pages composées de blocs (Accueil, Notre ambition, et toute nouvelle page)
 
-| Bloc de l'éditeur | Ce qu'il règle |
+En haut de l'écran d'édition d'une page, le cadre **Blocs de la page** contient les sections de la page, dans l'ordre d'affichage. Chaque bloc contient tout son contenu : textes, images, boutons, vidéos.
+
+- **Ajouter un bloc** : choisissez un type dans la liste. Tous les types sont utilisables sur toutes les pages, autant de fois que nécessaire.
+- **Déplacer** : faites glisser le bloc par la poignée à gauche de son titre.
+- **Masquer un temps** : réglez « Afficher » sur Non ; le contenu est conservé.
+- **Supprimer** : icône corbeille du bloc.
+- Le **premier en-tête** de la page en est le titre principal (important pour le référencement).
+
+| Type de bloc | Usage |
 |---|---|
-| **Blocs de la page (ordre et textes)** | En haut de l'écran d'édition. Chaque section de l'accueil est un bloc : faites-le glisser par sa poignée pour changer l'ordre, réglez « Afficher » sur Non pour le masquer un temps, supprimez-le pour le retirer (« Ajouter un bloc » le remet). Chaque bloc propose les textes qui le concernent (titre, sous-titre, bouton), tous facultatifs : vides, le site garde le texte par défaut. |
-| **Section Hero** | Le titre principal, le texte d'introduction (« Chapeau ») et les deux boutons du premier écran (« CTA de gauche » = bouton rouge, « CTA de droite » = bouton encadré). |
-| **Section vidéos (carrousel)** | Le titre et le sous-titre du carrousel, le libellé du bouton « Voir toutes nos vidéos », et les vidéos du carrousel (jusqu'à 12, dans l'ordre de la liste). |
-| **Ressources à la une** | Les trois ressources mises en avant, dans l'ordre choisi. Vide : les trois plus récentes. |
-| **Titre et sous-titre des groupes locaux** | Le titre et le sous-titre de la carte des collectifs (« Les EGC près de chez vous »). |
+| **En-tête de page** | Titre de la page, badge, sous-titre, chapeau, boutons. Présentation « encadrée » : cadre jaune avec carrousel de vidéos à côté (accueil) ; « centrée » : pages intérieures. |
+| **Texte et image** | Un texte (ou des points à icône) à côté d'une image, à gauche ou à droite. |
+| **Texte encadré** | Un texte dans un cadre de couleur, avec une phrase mise en avant. |
+| **Cartes à icônes** | 3 ou 4 cartes par ligne (icône, titre, texte), avec une note facultative en dessous. |
+| **Colonnes** | 2 ou 3 colonnes de texte avec une pastille de couleur. |
+| **Aide et contact** | Texte et boutons « Nous écrire », site web, téléphone. |
+| **Appel à l'action** | Titre, texte et boutons centrés. |
+| **Texte libre** | Un texte mis en forme (éditeur visuel). |
+| **Frise chronologique** | Étapes datées, horizontales ou verticales. |
+| **Ressources à la une** | Trois ressources : celles choisies, complétées par les plus récentes. |
+| **Bandeau des partenaires** | Logos défilants (tirés des partenaires de la page À propos). |
+| **Carte des groupes locaux** | Carte et trois groupes locaux. |
+| **Dernières actualités** / **Événements à venir** | Les 3 derniers articles / les 3 prochains événements. |
+| **Réseaux sociaux** | Liens vers les réseaux définis dans Options diverses. |
 
-Les logos du bandeau « Nos partenaires » viennent de la page **À propos** (champ « Partenaires »).
+**Créer une nouvelle page** : Pages > Ajouter, donnez-lui un titre, composez-la avec des blocs et publiez : elle est en ligne à l'adresse `www.lesetatsgenerauxcommunaux.org/` suivie de son identifiant (« slug »). Pensez à l'ajouter au menu si besoin.
+
+Les anciens champs de ces pages (Section Hero, Section vidéos…) ne sont plus utilisés par le site dès que la page contient des blocs ; ils sont conservés en secours.
 
 ### Page « Toutes nos vidéos » (Pages > Toutes nos vidéos)
 
@@ -74,4 +93,6 @@ Les clés techniques (secrets) du site sont rangées dans les réglages du proje
 - Variables d'environnement (sur Vercel) : `NEXT_PUBLIC_WORDPRESS_API_URL`, `NEXT_PUBLIC_SITE_URL`, `WP_PREVIEW_SECRET`, `REVALIDATE_SECRET`, `WP_FORMS_SECRET`, `GOOGLE_MAPS_API_KEY`, `GA_ID`, `CLARITY_ID`.
 - Extensions WordPress propres au site, dans `wordpress-integration/` : envoi des formulaires (`egc-forms-mailer.php`), prévisualisation (`egc-preview.php`), titres des pages d'archives (`titres-pages-darchives-endpoint.php`).
 - Groupes de champs ACF ajoutés pour l'accueil et la vidéothèque : fichiers `acf-*.json` du même dossier (ACF > Outils > Importer).
+- Blocs de page : contenu flexible ACF `blocs` sur toutes les pages. Le groupe de champs est généré par `wordpress-integration/build-acf-blocs.py` (→ `acf-blocs.json`) ; le rendu est dans `components/blocks/` (types dans `lib/blocks.ts`). Ajouter un type de bloc = une entrée dans le script Python, un type dans `lib/blocks.ts`, un composant et un cas dans `components/blocks/block-page.tsx`. Une page WordPress sans route dédiée et avec des blocs est servie par `app/[slug]/page.tsx`.
+- Reprise du contenu historique en blocs : `wordpress-integration/migrate-blocs.py` (lit l'API publique, écrit un JSON à envoyer en POST sur `/wp-json/wp/v2/pages/{id}` avec un compte éditeur). Sans blocs, les pages retombent sur leurs anciens champs.
 - Vérifications automatiques à chaque envoi sur `sas-prod` et `main` : ESLint, TypeScript et build (GitHub Actions).

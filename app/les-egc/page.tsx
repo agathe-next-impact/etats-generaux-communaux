@@ -12,9 +12,12 @@ import { getPageBySlug } from "@/lib/wordpress"
 import { sanitizeHtml } from "@/lib/sanitize"
 import Highlighter from "@/components/ui/highlighter"
 import type { Metadata } from "next"
+import { BlockPage } from "@/components/blocks/block-page"
+import { visibleBlocks, type EnteteBlock } from "@/lib/blocks"
 
 interface EGCPageData {
   acf: {
+    blocs?: unknown
     hero_section: {
       badge: string
       title: string
@@ -128,9 +131,11 @@ function getIconComponent(iconName: string) {
 
 export async function generateMetadata(): Promise<Metadata> {
   const pageData = (await getPageBySlug("les-egc")) as EGCPageData
+  const hero = visibleBlocks(pageData?.acf?.blocs).find((b): b is EnteteBlock => b.acf_fc_layout === "entete")
 
-  const title = pageData?.acf?.hero_section?.title || "Les États Généraux Communaux"
+  const title = hero?.titre || pageData?.acf?.hero_section?.title || "Les États Généraux Communaux"
   const description =
+    hero?.chapeau ||
     pageData?.acf?.hero_section?.description ||
     "Construisons ensemble une République plus juste, écologique et démocratique. Découvrez les États Généraux Communaux."
 
@@ -155,6 +160,9 @@ export default async function LesEGCPage() {
   }
 
   const { acf } = pageData
+  // Page composée de blocs dans WordPress ; sinon, ancien rendu à partir des champs historiques
+  const blocks = visibleBlocks(acf.blocs)
+  if (blocks.length > 0) return <BlockPage blocks={blocks} pageTitle="Notre ambition" />
   const colors = ["#E73628", "#F4E63C", "#4AAD33"]
 
   const pictos = {

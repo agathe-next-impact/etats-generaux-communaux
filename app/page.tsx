@@ -23,6 +23,8 @@ import { getSelectedYouTubeVideos, getYouTubeVideos } from "@/lib/embeds"
 import { resolveHomeSections, type HomeSection, type SectionTexts } from "@/lib/home-sections"
 import { linkTargetProps } from "@/lib/links"
 import RessourcesBannerHomepage from "@/components/ressources-banner-homepage"
+import { BlockPage } from "@/components/blocks/block-page"
+import { visibleBlocks } from "@/lib/blocks"
 
 async function UpcomingEvents({ texts }: { texts?: SectionTexts }) {
   const events = await getEvents()
@@ -201,6 +203,10 @@ const mapFallback = (
 export default async function HomePage() {
   const [homePageData, archiveOptions] = await Promise.all([getHomePageData(), getArchivePageTitles()])
   const acf = homePageData?.acf
+  // Page composée de blocs dans WordPress ; sinon, ancien rendu à partir des champs historiques
+  const blocks = visibleBlocks(acf?.blocs)
+  if (blocks.length > 0) return <BlockPage blocks={blocks} pageTitle="Les états généraux communaux" />
+
   const sections = resolveHomeSections(acf?.sections_accueil)
   const videos = sections.some((s) => s.id === "presentation") ? await getCarouselVideos(acf) : []
   // Le menu fixe mesure 66 px ; 150 px quand la barre supérieure est affichée

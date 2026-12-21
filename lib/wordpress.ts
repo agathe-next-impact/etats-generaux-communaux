@@ -173,6 +173,8 @@ export interface WordPressTaxonomy {
 
 export interface HomePageACF {
   /** Ordre, visibilité et textes des sections de l'accueil (voir lib/home-sections.ts) */
+  /** Blocs de la page (contenu flexible ACF, voir lib/blocks.ts) */
+  blocs?: unknown;
   sections_accueil?: Array<{
     acf_fc_layout?: string;
     section?: string;
