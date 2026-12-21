@@ -1,80 +1,324 @@
 [
   {
     "key": "group_egc_sections_accueil",
-    "title": "Accueil - Organisation des sections",
+    "title": "Accueil - Blocs de la page (ordre et textes)",
     "fields": [
       {
         "key": "field_egc_sections_accueil",
-        "label": "Sections de l'accueil",
+        "label": "Blocs de la page d'accueil",
         "name": "sections_accueil",
-        "type": "repeater",
-        "instructions": "Ordre d'affichage des sections : faites glisser les lignes pour les réordonner, décochez « Afficher » pour masquer une section. Les champs Titre, Sous-titre et Bouton sont facultatifs : vides, le site utilise le texte par défaut. Pour le premier écran, le titre, le texte et les boutons se règlent dans « Section Hero », les vidéos dans « Section vidéos ». Une section absente de la liste s'affiche à la fin. Si la liste est vide, l'ordre par défaut s'applique.",
-        "layout": "block",
-        "button_label": "Ajouter une section",
+        "type": "flexible_content",
+        "instructions": "Chaque bloc est une section de la page d'accueil, affichée dans l'ordre de cette liste. Faites glisser un bloc (poignée à gauche de son titre) pour le déplacer. « Ajouter un bloc » remet une section supprimée. Un bloc supprimé n'apparaît plus sur le site ; pour le masquer temporairement, réglez plutôt « Afficher » sur Non. Titres et textes vides : le site utilise ses textes par défaut. Si la liste est entièrement vide, l'ordre par défaut s'applique.",
+        "layouts": {
+          "layout_egc_bloc_presentation": {
+            "key": "layout_egc_bloc_presentation",
+            "name": "presentation",
+            "label": "Présentation et vidéos (premier écran)",
+            "display": "block",
+            "sub_fields": [
+              {
+                "key": "field_egc_bloc_presentation_note",
+                "label": "",
+                "name": "",
+                "type": "message",
+                "message": "Titre, texte et boutons : onglet « Section Hero ». Vidéos : « Section vidéos ».",
+                "new_lines": ""
+              },
+              {
+                "key": "field_egc_bloc_presentation_afficher",
+                "label": "Afficher",
+                "name": "afficher",
+                "type": "true_false",
+                "ui": 1,
+                "default_value": 1,
+                "ui_on_text": "Oui",
+                "ui_off_text": "Non",
+                "instructions": "« Non » masque le bloc sans perdre ses réglages."
+              }
+            ],
+            "min": "",
+            "max": 1
+          },
+          "layout_egc_bloc_ressources": {
+            "key": "layout_egc_bloc_ressources",
+            "name": "ressources",
+            "label": "Ressources et kits",
+            "display": "block",
+            "sub_fields": [
+              {
+                "key": "field_egc_bloc_ressources_afficher",
+                "label": "Afficher",
+                "name": "afficher",
+                "type": "true_false",
+                "ui": 1,
+                "default_value": 1,
+                "ui_on_text": "Oui",
+                "ui_off_text": "Non",
+                "instructions": "« Non » masque le bloc sans perdre ses réglages."
+              },
+              {
+                "key": "field_egc_bloc_ressources_titre",
+                "label": "Titre",
+                "name": "titre",
+                "type": "text",
+                "wrapper": {
+                  "width": "50"
+                },
+                "placeholder": "Vide : titre par défaut"
+              },
+              {
+                "key": "field_egc_bloc_ressources_sous_titre",
+                "label": "Sous-titre",
+                "name": "sous_titre",
+                "type": "text",
+                "wrapper": {
+                  "width": "50"
+                },
+                "placeholder": "Vide : texte par défaut"
+              },
+              {
+                "key": "field_egc_bloc_ressources_bouton",
+                "label": "Bouton",
+                "name": "bouton",
+                "type": "link",
+                "return_format": "array",
+                "instructions": "Facultatif. Vide : bouton par défaut."
+              },
+              {
+                "key": "field_egc_bloc_ressources_note",
+                "label": "",
+                "name": "",
+                "type": "message",
+                "message": "Les 3 ressources se choisissent dans « Ressources à la une ».",
+                "new_lines": ""
+              }
+            ],
+            "min": "",
+            "max": 1
+          },
+          "layout_egc_bloc_partenaires": {
+            "key": "layout_egc_bloc_partenaires",
+            "name": "partenaires",
+            "label": "Nos partenaires (logos)",
+            "display": "block",
+            "sub_fields": [
+              {
+                "key": "field_egc_bloc_partenaires_afficher",
+                "label": "Afficher",
+                "name": "afficher",
+                "type": "true_false",
+                "ui": 1,
+                "default_value": 1,
+                "ui_on_text": "Oui",
+                "ui_off_text": "Non",
+                "instructions": "« Non » masque le bloc sans perdre ses réglages."
+              },
+              {
+                "key": "field_egc_bloc_partenaires_titre",
+                "label": "Titre",
+                "name": "titre",
+                "type": "text",
+                "wrapper": {
+                  "width": "50"
+                },
+                "placeholder": "Vide : titre par défaut"
+              }
+            ],
+            "min": "",
+            "max": 1
+          },
+          "layout_egc_bloc_carte": {
+            "key": "layout_egc_bloc_carte",
+            "name": "carte",
+            "label": "Carte des collectifs",
+            "display": "block",
+            "sub_fields": [
+              {
+                "key": "field_egc_bloc_carte_afficher",
+                "label": "Afficher",
+                "name": "afficher",
+                "type": "true_false",
+                "ui": 1,
+                "default_value": 1,
+                "ui_on_text": "Oui",
+                "ui_off_text": "Non",
+                "instructions": "« Non » masque le bloc sans perdre ses réglages."
+              },
+              {
+                "key": "field_egc_bloc_carte_titre",
+                "label": "Titre",
+                "name": "titre",
+                "type": "text",
+                "wrapper": {
+                  "width": "50"
+                },
+                "placeholder": "Vide : titre par défaut"
+              },
+              {
+                "key": "field_egc_bloc_carte_sous_titre",
+                "label": "Sous-titre",
+                "name": "sous_titre",
+                "type": "text",
+                "wrapper": {
+                  "width": "50"
+                },
+                "placeholder": "Vide : texte par défaut"
+              },
+              {
+                "key": "field_egc_bloc_carte_bouton",
+                "label": "Bouton",
+                "name": "bouton",
+                "type": "link",
+                "return_format": "array",
+                "instructions": "Facultatif. Vide : bouton par défaut."
+              }
+            ],
+            "min": "",
+            "max": 1
+          },
+          "layout_egc_bloc_actualites": {
+            "key": "layout_egc_bloc_actualites",
+            "name": "actualites",
+            "label": "Dernières actualités",
+            "display": "block",
+            "sub_fields": [
+              {
+                "key": "field_egc_bloc_actualites_afficher",
+                "label": "Afficher",
+                "name": "afficher",
+                "type": "true_false",
+                "ui": 1,
+                "default_value": 1,
+                "ui_on_text": "Oui",
+                "ui_off_text": "Non",
+                "instructions": "« Non » masque le bloc sans perdre ses réglages."
+              },
+              {
+                "key": "field_egc_bloc_actualites_titre",
+                "label": "Titre",
+                "name": "titre",
+                "type": "text",
+                "wrapper": {
+                  "width": "50"
+                },
+                "placeholder": "Vide : titre par défaut"
+              },
+              {
+                "key": "field_egc_bloc_actualites_sous_titre",
+                "label": "Sous-titre",
+                "name": "sous_titre",
+                "type": "text",
+                "wrapper": {
+                  "width": "50"
+                },
+                "placeholder": "Vide : texte par défaut"
+              },
+              {
+                "key": "field_egc_bloc_actualites_bouton",
+                "label": "Bouton",
+                "name": "bouton",
+                "type": "link",
+                "return_format": "array",
+                "instructions": "Facultatif. Vide : bouton par défaut."
+              }
+            ],
+            "min": "",
+            "max": 1
+          },
+          "layout_egc_bloc_evenements": {
+            "key": "layout_egc_bloc_evenements",
+            "name": "evenements",
+            "label": "Événements à venir",
+            "display": "block",
+            "sub_fields": [
+              {
+                "key": "field_egc_bloc_evenements_afficher",
+                "label": "Afficher",
+                "name": "afficher",
+                "type": "true_false",
+                "ui": 1,
+                "default_value": 1,
+                "ui_on_text": "Oui",
+                "ui_off_text": "Non",
+                "instructions": "« Non » masque le bloc sans perdre ses réglages."
+              },
+              {
+                "key": "field_egc_bloc_evenements_titre",
+                "label": "Titre",
+                "name": "titre",
+                "type": "text",
+                "wrapper": {
+                  "width": "50"
+                },
+                "placeholder": "Vide : titre par défaut"
+              },
+              {
+                "key": "field_egc_bloc_evenements_sous_titre",
+                "label": "Sous-titre",
+                "name": "sous_titre",
+                "type": "text",
+                "wrapper": {
+                  "width": "50"
+                },
+                "placeholder": "Vide : texte par défaut"
+              },
+              {
+                "key": "field_egc_bloc_evenements_bouton",
+                "label": "Bouton",
+                "name": "bouton",
+                "type": "link",
+                "return_format": "array",
+                "instructions": "Facultatif. Vide : bouton par défaut."
+              }
+            ],
+            "min": "",
+            "max": 1
+          },
+          "layout_egc_bloc_reseaux": {
+            "key": "layout_egc_bloc_reseaux",
+            "name": "reseaux",
+            "label": "Réseaux sociaux",
+            "display": "block",
+            "sub_fields": [
+              {
+                "key": "field_egc_bloc_reseaux_afficher",
+                "label": "Afficher",
+                "name": "afficher",
+                "type": "true_false",
+                "ui": 1,
+                "default_value": 1,
+                "ui_on_text": "Oui",
+                "ui_off_text": "Non",
+                "instructions": "« Non » masque le bloc sans perdre ses réglages."
+              },
+              {
+                "key": "field_egc_bloc_reseaux_titre",
+                "label": "Titre",
+                "name": "titre",
+                "type": "text",
+                "wrapper": {
+                  "width": "50"
+                },
+                "placeholder": "Vide : titre par défaut"
+              },
+              {
+                "key": "field_egc_bloc_reseaux_sous_titre",
+                "label": "Sous-titre",
+                "name": "sous_titre",
+                "type": "text",
+                "wrapper": {
+                  "width": "50"
+                },
+                "placeholder": "Vide : texte par défaut"
+              }
+            ],
+            "min": "",
+            "max": 1
+          }
+        },
         "min": 0,
         "max": 7,
-        "collapsed": "field_egc_sections_accueil_section",
-        "sub_fields": [
-          {
-            "key": "field_egc_sections_accueil_section",
-            "label": "Section",
-            "name": "section",
-            "type": "select",
-            "choices": {
-              "presentation": "Présentation et vidéos (premier écran)",
-              "ressources": "Ressources et kits",
-              "partenaires": "Nos partenaires (logos)",
-              "carte": "Carte des collectifs",
-              "actualites": "Dernières actualités",
-              "evenements": "Événements à venir",
-              "reseaux": "Réseaux sociaux"
-            },
-            "required": 1,
-            "return_format": "value",
-            "wrapper": {
-              "width": "50"
-            }
-          },
-          {
-            "key": "field_egc_sections_accueil_afficher",
-            "label": "Afficher",
-            "name": "afficher",
-            "type": "true_false",
-            "ui": 1,
-            "default_value": 1,
-            "ui_on_text": "Oui",
-            "ui_off_text": "Non",
-            "wrapper": {
-              "width": "50"
-            }
-          },
-          {
-            "key": "field_egc_sections_accueil_titre",
-            "label": "Titre",
-            "name": "titre",
-            "type": "text",
-            "wrapper": {
-              "width": "50"
-            }
-          },
-          {
-            "key": "field_egc_sections_accueil_sous_titre",
-            "label": "Sous-titre",
-            "name": "sous_titre",
-            "type": "text",
-            "wrapper": {
-              "width": "50"
-            }
-          },
-          {
-            "key": "field_egc_sections_accueil_bouton",
-            "label": "Bouton",
-            "name": "bouton",
-            "type": "link",
-            "return_format": "array",
-            "instructions": "Texte et lien du bouton de la section (sans effet pour les partenaires et les réseaux sociaux)."
-          }
-        ]
+        "button_label": "Ajouter un bloc"
       }
     ],
     "location": [
@@ -93,8 +337,8 @@
         }
       ]
     ],
-    "menu_order": 0,
-    "position": "normal",
+    "menu_order": -1,
+    "position": "acf_after_title",
     "style": "default",
     "label_placement": "top",
     "active": true,

@@ -2,8 +2,8 @@ import type { HomePageACF } from "@/lib/wordpress"
 import { toSiteLink, type SiteLink } from "@/lib/links"
 
 /**
- * Sections de la page d'accueil, administrables depuis WordPress (champ répéteur
- * « sections_accueil », import wordpress-integration/acf-sections-accueil.json).
+ * Sections de la page d'accueil, administrables depuis WordPress sous forme de blocs
+ * (contenu flexible ACF « sections_accueil », import wordpress-integration/acf-sections-accueil.json).
  */
 
 export const HOME_SECTION_IDS = [
@@ -34,8 +34,8 @@ function isSectionId(value: unknown): value is HomeSectionId {
 }
 
 /**
- * Sections à afficher, dans l'ordre choisi. Une section absente de la liste s'affiche à la fin
- * (ordre par défaut), une section décochée est masquée ; liste vide → ordre par défaut.
+ * Sections à afficher, dans l'ordre des blocs. Un bloc supprimé ou réglé « Afficher : Non »
+ * est masqué ; liste vide (jamais renseignée) → toutes les sections, ordre par défaut.
  */
 export function resolveHomeSections(rows: HomePageACF["sections_accueil"]): HomeSection[] {
   const list = Array.isArray(rows) ? rows : []
@@ -43,21 +43,21 @@ export function resolveHomeSections(rows: HomePageACF["sections_accueil"]): Home
   const sections: HomeSection[] = []
 
   for (const row of list) {
-    if (!row || !isSectionId(row.section) || seen.has(row.section)) continue
-    seen.add(row.section)
+    // Bloc de contenu flexible : type dans acf_fc_layout ; ancienne ligne de répéteur : champ section
+    const id = row?.acf_fc_layout ?? row?.section
+    if (!isSectionId(id) || seen.has(id)) continue
+    seen.add(id)
     // true_false ACF : true / 1 / "1" ; une case jamais enregistrée (null) vaut « afficher »
     const visible = row.afficher === undefined || row.afficher === null || row.afficher === true || row.afficher === 1 || row.afficher === "1"
     if (!visible) continue
     sections.push({
-      id: row.section,
+      id,
       title: row.titre?.trim() || undefined,
       subtitle: row.sous_titre?.trim() || undefined,
       button: toSiteLink(row.bouton),
     })
   }
 
-  for (const id of HOME_SECTION_IDS) {
-    if (!seen.has(id)) sections.push({ id })
-  }
+  if (seen.size === 0) return HOME_SECTION_IDS.map((id) => ({ id }))
   return sections
 }

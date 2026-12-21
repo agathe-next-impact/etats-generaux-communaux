@@ -19,7 +19,7 @@ Une modification enregistrée dans WordPress apparaît sur le site public **en u
 
 | Bloc de l'éditeur | Ce qu'il règle |
 |---|---|
-| **Organisation des sections** | L'ordre des sections (glisser-déposer), leur affichage (case « Afficher »), et pour chacune un titre, un sous-titre et un bouton facultatifs. Champ vide : le site garde le texte par défaut. Liste vide : ordre par défaut. |
+| **Blocs de la page (ordre et textes)** | En haut de l'écran d'édition. Chaque section de l'accueil est un bloc : faites-le glisser par sa poignée pour changer l'ordre, réglez « Afficher » sur Non pour le masquer un temps, supprimez-le pour le retirer (« Ajouter un bloc » le remet). Chaque bloc propose les textes qui le concernent (titre, sous-titre, bouton), tous facultatifs : vides, le site garde le texte par défaut. |
 | **Section Hero** | Le titre principal, le texte d'introduction (« Chapeau ») et les deux boutons du premier écran (« CTA de gauche » = bouton rouge, « CTA de droite » = bouton encadré). |
 | **Section vidéos (carrousel)** | Le titre et le sous-titre du carrousel, le libellé du bouton « Voir toutes nos vidéos », et les vidéos du carrousel (jusqu'à 12, dans l'ordre de la liste). |
 | **Ressources à la une** | Les trois ressources mises en avant, dans l'ordre choisi. Vide : les trois plus récentes. |
