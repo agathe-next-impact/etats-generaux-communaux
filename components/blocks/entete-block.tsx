@@ -83,6 +83,40 @@ export async function EnteteBlockView({ block, headingLevel }: { block: EnteteBl
     )
   }
 
+  if (block.presentation === "compacte") {
+    return (
+      <section className="relative bg-white">
+        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-16 pb-10 text-center">
+          <Image
+            src={picto(0)}
+            alt=""
+            width={80}
+            height={80}
+            className="absolute left-[5%] top-[15%] opacity-20 -rotate-12 pointer-events-none"
+          />
+          <Image
+            src={picto(4)}
+            alt=""
+            width={60}
+            height={60}
+            className="absolute right-[8%] bottom-[10%] opacity-15 rotate-6 pointer-events-none"
+          />
+          {block.badge && <p className="mb-3 text-sm font-bold uppercase tracking-wider text-foreground/70">{block.badge}</p>}
+          <Heading className="relative text-4xl md:text-5xl uppercase font-black text-foreground mb-4">
+            <Highlighter action="underline" color="#E73628" strokeWidth={4} animationDuration={600} iterations={1} padding={8} isView={true}>
+              {block.titre}
+            </Highlighter>
+          </Heading>
+          {block.sous_titre && (
+            <p className="relative text-lg text-muted-foreground max-w-3xl mx-auto leading-relaxed">{block.sous_titre}</p>
+          )}
+          <Chapeau text={block.chapeau} className="relative mt-4 text-lg text-muted-foreground max-w-3xl mx-auto leading-relaxed" />
+          <BlockButtons buttons={buttons} className="relative mt-6 flex flex-col sm:flex-row gap-3 sm:gap-4 justify-center" />
+        </div>
+      </section>
+    )
+  }
+
   if (block.presentation === "surlignee") {
     return (
       <section className="relative py-20 lg:py-32 overflow-hidden bg-white">

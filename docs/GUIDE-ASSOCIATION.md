@@ -17,7 +17,9 @@ Une modification enregistrée dans WordPress apparaît sur le site public **en u
 
 ### Pages composées de blocs (toutes les pages de contenu, et toute nouvelle page)
 
-Sont composées de blocs : Accueil, Notre ambition, À propos, Les doléances, Demander les doléances, Participer (Contact), Toutes nos vidéos, Mentions légales, Politique de confidentialité, Politique de cookies.
+Sont composées de blocs : Accueil, Notre ambition, À propos, Les doléances, Demander les doléances, Participer, Contact, Newsletter, Toutes nos vidéos, Mentions légales, Politique de confidentialité, Politique de cookies, ainsi que les pages de liste Actualités, Événements, Groupes locaux et Ressources.
+
+**Pages de liste** (Actualités, Événements, Groupes locaux, Ressources) : la liste (articles, événements, carte et groupes, ressources, avec leurs filtres) vient toujours du site. Le bloc **Liste de la page** indique où elle s'affiche ; placez des blocs au-dessus ou en dessous (texte, appel à l'action…). Sans ce bloc, la liste s'affiche après les autres blocs. Le titre de ces pages se règle dans leur bloc « En-tête » : les titres de « Titres Pages d'archives » ne servent plus dès que la page contient des blocs.
 
 En haut de l'écran d'édition d'une page, le cadre **Blocs de la page** contient les sections de la page, dans l'ordre d'affichage. Chaque bloc contient tout son contenu : textes, images, boutons, vidéos.
 
@@ -29,7 +31,7 @@ En haut de l'écran d'édition d'une page, le cadre **Blocs de la page** contien
 
 | Type de bloc | Usage |
 |---|---|
-| **En-tête de page** | Titre de la page, badge, sous-titre, chapeau, boutons. Présentations : « centrée » (pages intérieures) ; « titre surligné en jaune » (Les doléances) ; « sobre, alignée à gauche » (pages de texte, vidéos) ; « encadrée » : cadre jaune avec carrousel de vidéos à côté (accueil). |
+| **En-tête de page** | Titre de la page, badge, sous-titre, chapeau, boutons. Présentations : « centrée » (pages intérieures) ; « titre surligné en jaune » (Les doléances) ; « sobre, alignée à gauche » (pages de texte, vidéos) ; « compacte, centrée » (au-dessus d'une liste) ; « encadrée » : cadre jaune avec carrousel de vidéos à côté (accueil). |
 | **Texte et image** | Un texte (ou des points à icône) à côté d'une image, à gauche ou à droite. |
 | **Texte encadré** | Un texte dans un cadre de couleur, avec une phrase mise en avant. |
 | **Cartes à icônes** | 3 ou 4 cartes par ligne (icône, titre, texte), avec une note facultative en dessous. |
@@ -42,6 +44,8 @@ En haut de l'écran d'édition d'une page, le cadre **Blocs de la page** contien
 | **Thème** | Titre, chapeau, vignettes encadrées de rouge et encadré jaune « Comment agir » (un axe des doléances). |
 | **Deux documents à télécharger** | Titre, descriptif et deux images cliquables (version couleur et noir et blanc). |
 | **Formulaire** | Formulaire de contact, ou d'inscription à la lettre d'information. |
+| **Coordonnées de contact** | Logo animé, titre, adresse e-mail mise en avant, note et jusqu'à 3 encarts colorés (page Contact). |
+| **Liste de la page** | Place de la liste sur les pages Actualités, Événements, Groupes locaux et Ressources ; sans effet ailleurs. |
 | **Vidéothèque** | Vidéos choisies, regroupées par rubrique, puis les dernières vidéos de la chaîne YouTube, et un bouton vers la chaîne. |
 | **Ressources à la une** | Trois ressources : celles choisies, complétées par les plus récentes. |
 | **Bandeau des partenaires** | Logos défilants : ceux des blocs « Organisations » de la page À propos cochés « Dans le bandeau des partenaires ». |

@@ -5,6 +5,7 @@ import { NewsletterForm } from "./newsletter-form"
 import { getArchivePageTitles } from "@/lib/wordpress"
 import Image from "next/image"
 import Highlighter from "@/components/ui/highlighter"
+import { BlockPage, getPageBlocks } from "@/components/blocks/block-page"
 
 export const metadata = {
   title: "Inscription à la newsletter",
@@ -14,6 +15,10 @@ export const metadata = {
 }
 
 export default async function NewsletterPage() {
+  // Page composée de blocs dans WordPress ; sinon, ancien rendu à partir des titres d'archives
+  const blocks = await getPageBlocks("newsletter")
+  if (blocks.length > 0) return <BlockPage blocks={blocks} pageTitle="Newsletter" />
+
   const archiveTitles = await getArchivePageTitles()
   const newsletterData = archiveTitles?.page_newsletter
 

@@ -39,7 +39,7 @@ interface BaseBlock {
 
 export interface EnteteBlock extends BaseBlock {
   acf_fc_layout: "entete"
-  presentation?: "centree" | "encadree" | "surlignee" | "sobre"
+  presentation?: "centree" | "encadree" | "surlignee" | "sobre" | "compacte"
   badge?: string
   titre?: string
   sous_titre?: string
@@ -166,6 +166,25 @@ export interface VideothequeBlock extends BaseBlock {
   lien_chaine?: AcfLinkValue | null | false | ""
 }
 
+/** Coordonnées de contact : adresse e-mail mise en avant, logo animé et encarts facultatifs */
+export interface ContactBlock extends BaseBlock {
+  acf_fc_layout: "contact"
+  logo?: boolean | number | string | null
+  titre?: string
+  chapeau?: string
+  email?: string
+  note?: string
+  encarts?: Array<{ titre?: string; texte?: string }> | false | ""
+}
+
+/**
+ * Place de la liste propre à la page (articles, événements, groupes locaux, ressources, avec leurs filtres).
+ * Sans effet sur une page qui n'a pas de liste ; sans ce bloc, la liste suit les autres blocs.
+ */
+export interface ListeBlock extends BaseBlock {
+  acf_fc_layout: "liste"
+}
+
 /** Blocs dynamiques : le contenu vient du site (ressources, articles, événements…) */
 export interface DynamicBlock extends BaseBlock {
   acf_fc_layout: "ressources" | "partenaires" | "carte_groupes" | "actualites" | "evenements" | "reseaux"
@@ -190,6 +209,8 @@ export type PageBlock =
   | DocumentsBlock
   | FormulaireBlock
   | VideothequeBlock
+  | ContactBlock
+  | ListeBlock
   | DynamicBlock
 
 export const BLOCK_TYPES = [
@@ -207,6 +228,8 @@ export const BLOCK_TYPES = [
   "documents",
   "formulaire",
   "videotheque",
+  "contact",
+  "liste",
   "ressources",
   "partenaires",
   "carte_groupes",

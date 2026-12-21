@@ -9,6 +9,7 @@ import { Pagination } from "@/components/pagination"
 import { Card, CardContent } from "@/components/ui/card"
 import { Highlighter } from "@/components/ui/highlighter"
 import Image from "next/image"
+import { BlockPage, getPageBlocks } from "@/components/blocks/block-page"
 
 interface BlogPageProps {
   searchParams: Promise<{
@@ -141,8 +142,61 @@ async function BlogHeader() {
   )
 }
 
+/** Filtres, articles et pagination (ou leur squelette pendant le chargement) */
+function BlogList({ searchParams }: { searchParams: Awaited<BlogPageProps["searchParams"]> }) {
+  return (
+    <Suspense
+      fallback={
+        <div className="space-y-8">
+          {/* Filters Skeleton */}
+          <div className="space-y-4">
+            <div className="h-10 bg-muted rounded animate-pulse" />
+            <div className="flex gap-4">
+              <div className="h-10 bg-muted rounded flex-1 animate-pulse" />
+              <div className="h-10 bg-muted rounded flex-1 animate-pulse" />
+            </div>
+          </div>
+
+          {/* Articles Grid Skeleton */}
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {Array.from({ length: 12 }).map((_, i) => (
+              <Card key={i} className="animate-pulse">
+                <div className="h-48 bg-muted" />
+                <CardContent className="p-6 space-y-3">
+                  <div className="h-4 bg-muted rounded w-1/3" />
+                  <div className="h-6 bg-muted rounded" />
+                  <div className="h-4 bg-muted rounded w-2/3" />
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        </div>
+      }
+    >
+      <BlogContent searchParams={searchParams} />
+    </Suspense>
+  )
+}
+
 export default async function BlogPage(props: BlogPageProps) {
   const searchParams = await props.searchParams;
+
+  // Page « Actualités » composée de blocs dans WordPress : les articles prennent la place du bloc « Liste de la page »
+  const blocks = await getPageBlocks("actualites")
+  if (blocks.length > 0) {
+    return (
+      <BlockPage
+        blocks={blocks}
+        pageTitle="Actualités"
+        liste={
+          <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12">
+            <BlogList searchParams={searchParams} />
+          </section>
+        }
+      />
+    )
+  }
+
   return (
     <div className="min-h-screen py-12 pt-[150px]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -157,36 +211,7 @@ export default async function BlogPage(props: BlogPageProps) {
           <BlogHeader />
         </Suspense>
 
-        <Suspense
-          fallback={
-            <div className="space-y-8">
-              {/* Filters Skeleton */}
-              <div className="space-y-4">
-                <div className="h-10 bg-muted rounded animate-pulse" />
-                <div className="flex gap-4">
-                  <div className="h-10 bg-muted rounded flex-1 animate-pulse" />
-                  <div className="h-10 bg-muted rounded flex-1 animate-pulse" />
-                </div>
-              </div>
-
-              {/* Articles Grid Skeleton */}
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                {Array.from({ length: 12 }).map((_, i) => (
-                  <Card key={i} className="animate-pulse">
-                    <div className="h-48 bg-muted" />
-                    <CardContent className="p-6 space-y-3">
-                      <div className="h-4 bg-muted rounded w-1/3" />
-                      <div className="h-6 bg-muted rounded" />
-                      <div className="h-4 bg-muted rounded w-2/3" />
-                    </CardContent>
-                  </Card>
-                ))}
-              </div>
-            </div>
-          }
-        >
-          <BlogContent searchParams={searchParams} />
-        </Suspense>
+        <BlogList searchParams={searchParams} />
       </div>
     </div>
   )

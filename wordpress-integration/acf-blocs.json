@@ -39,6 +39,7 @@
                   "centree": "Centrée (pages intérieures)",
                   "surlignee": "Centrée, titre surligné en jaune",
                   "sobre": "Sobre, alignée à gauche (pages de texte)",
+                  "compacte": "Compacte, centrée (au-dessus d'une liste)",
                   "encadree": "Encadrée, avec vidéos à côté (accueil)"
                 },
                 "default_value": "centree",
@@ -1373,6 +1374,119 @@
                 "wrapper": {
                   "width": "50"
                 }
+              }
+            ],
+            "min": "",
+            "max": ""
+          },
+          "layout_egc_b_contact": {
+            "key": "layout_egc_b_contact",
+            "name": "contact",
+            "label": "Coordonnées de contact",
+            "display": "block",
+            "sub_fields": [
+              {
+                "key": "field_egc_b_contact_afficher",
+                "label": "Afficher",
+                "name": "afficher",
+                "type": "true_false",
+                "ui": 1,
+                "default_value": 1,
+                "ui_on_text": "Oui",
+                "ui_off_text": "Non",
+                "instructions": "« Non » masque le bloc sans perdre son contenu.",
+                "wrapper": {
+                  "width": "25"
+                }
+              },
+              {
+                "key": "field_egc_b_contact_logo",
+                "label": "Logo animé au-dessus",
+                "name": "logo",
+                "type": "true_false",
+                "ui": 1,
+                "default_value": 1,
+                "wrapper": {
+                  "width": "75"
+                }
+              },
+              {
+                "key": "field_egc_b_contact_titre",
+                "label": "Titre",
+                "name": "titre",
+                "type": "text",
+                "wrapper": {
+                  "width": "50"
+                },
+                "placeholder": "Contactez-nous"
+              },
+              {
+                "key": "field_egc_b_contact_email",
+                "label": "Adresse e-mail",
+                "name": "email",
+                "type": "text",
+                "wrapper": {
+                  "width": "50"
+                }
+              },
+              {
+                "key": "field_egc_b_contact_chapeau",
+                "label": "Texte d'introduction",
+                "name": "chapeau",
+                "type": "textarea",
+                "rows": 3,
+                "new_lines": ""
+              },
+              {
+                "key": "field_egc_b_contact_note",
+                "label": "Note sous l'adresse",
+                "name": "note",
+                "type": "text",
+                "wrapper": {
+                  "width": "100"
+                }
+              },
+              {
+                "key": "field_egc_b_contact_encarts",
+                "label": "Encarts (jaune, rouge, vert dans l'ordre)",
+                "name": "encarts",
+                "type": "repeater",
+                "layout": "table",
+                "button_label": "Ajouter un encart",
+                "max": 3,
+                "sub_fields": [
+                  {
+                    "key": "field_egc_b_contact_enc_titre",
+                    "label": "Titre",
+                    "name": "titre",
+                    "type": "text"
+                  },
+                  {
+                    "key": "field_egc_b_contact_enc_texte",
+                    "label": "Texte",
+                    "name": "texte",
+                    "type": "textarea",
+                    "rows": 2
+                  }
+                ]
+              }
+            ],
+            "min": "",
+            "max": ""
+          },
+          "layout_egc_b_liste": {
+            "key": "layout_egc_b_liste",
+            "name": "liste",
+            "label": "Liste de la page",
+            "display": "block",
+            "sub_fields": [
+              {
+                "key": "field_egc_b_liste_note",
+                "label": "",
+                "name": "note",
+                "type": "message",
+                "new_lines": "",
+                "message": "Place de la liste propre à la page : articles (Actualités), événements, groupes locaux ou ressources, avec leurs filtres. Sans ce bloc, la liste s'affiche après les autres blocs. Sans effet sur les autres pages."
               }
             ],
             "min": "",

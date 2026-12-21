@@ -53,6 +53,7 @@ LAYOUTS = [
         afficher(l),
         F(l, "presentation", "Présentation", "select", choices={"centree": "Centrée (pages intérieures)", "surlignee": "Centrée, titre surligné en jaune",
                                                            "sobre": "Sobre, alignée à gauche (pages de texte)",
+                                                           "compacte": "Compacte, centrée (au-dessus d'une liste)",
                                                            "encadree": "Encadrée, avec vidéos à côté (accueil)"},
           default_value="centree", return_format="value", wrapper={"width": "75"}),
         text(l, "badge", "Badge (petit texte au-dessus du titre)"), text(l, "titre", "Titre", instructions="Le premier en-tête de la page est son titre principal."),
@@ -158,6 +159,19 @@ LAYOUTS = [
                       F(l + "_vid", "video", "Vidéo YouTube", "oembed")]),
         text(l, "chaine_youtube", "Chaîne ou playlist YouTube (identifiant ou lien)"),
         F(l, "lien_chaine", "Bouton vers la chaîne", "link", return_format="array", wrapper={"width": "50"}),
+    ]),
+    ("contact", "Coordonnées de contact", lambda l: [
+        afficher(l), F(l, "logo", "Logo animé au-dessus", "true_false", ui=1, default_value=1, wrapper={"width": "75"}),
+        text(l, "titre", "Titre", placeholder="Contactez-nous"), text(l, "email", "Adresse e-mail"),
+        area(l, "chapeau", "Texte d'introduction"),
+        text(l, "note", "Note sous l'adresse", width="100"),
+        F(l, "encarts", "Encarts (jaune, rouge, vert dans l'ordre)", "repeater", layout="table", button_label="Ajouter un encart", max=3,
+          sub_fields=[F(l + "_enc", "titre", "Titre", "text"), F(l + "_enc", "texte", "Texte", "textarea", rows=2)]),
+    ]),
+    ("liste", "Liste de la page", lambda l: [
+        F(l, "note", "", "message", new_lines="",
+                       message="Place de la liste propre à la page : articles (Actualités), événements, groupes locaux ou ressources, "
+                               "avec leurs filtres. Sans ce bloc, la liste s'affiche après les autres blocs. Sans effet sur les autres pages."),
     ]),
     ("ressources", "Ressources à la une", lambda l: dyn(l, "Les ressources choisies ci-dessous, complétées par les plus récentes (3 au total).") + [
         F(l, "selection", "Ressources choisies", "relationship", post_type=["ressource"], filters=["search"], max=3, return_format="id"),

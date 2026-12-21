@@ -16,6 +16,7 @@ import { Highlighter } from "@/components/ui/highlighter"
 import { Mail } from "lucide-react"
 import { AnimatedContactHero } from "@/components/animated-contact-hero"
 import Image from "next/image"
+import { BlockPage, getPageBlocks } from "@/components/blocks/block-page"
 
 export const metadata = {
   title: "Contact",
@@ -25,6 +26,10 @@ export const metadata = {
 }
 
 export default async function ContactPage({ params, searchParams }: PageProps) {
+  // Page composée de blocs dans WordPress ; sinon, ancien rendu
+  const blocks = await getPageBlocks("contact")
+  if (blocks.length > 0) return <BlockPage blocks={blocks} pageTitle="Contacter les États généraux communaux" />
+
   const contactEmail = "lesetatsgenerauxcommunaux@gmail.com"
 
   return (

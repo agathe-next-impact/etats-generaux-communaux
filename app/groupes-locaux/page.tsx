@@ -12,6 +12,7 @@ import Link from "next/link"
 import { GoogleMap } from "@/components/google-map"
 import { Highlighter } from "@/components/ui/highlighter"
 import Image from "next/image"
+import { BlockPage, getPageBlocks } from "@/components/blocks/block-page"
 
 export const metadata = {
   title: "Groupes Locaux",
@@ -220,7 +221,58 @@ async function LocalGroupsHeader() {
   )
 }
 
-export default function LocalGroupsPage() {
+/** Carte et liste des groupes locaux (ou leur squelette pendant le chargement) */
+function LocalGroupsList() {
+  return (
+    <Suspense
+      fallback={
+        <div className="space-y-8">
+          <div className="h-96 w-full rounded-lg bg-muted animate-pulse" />
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {Array.from({ length: 6 }).map((_, i) => (
+              <Card key={i} className="animate-pulse">
+                <CardHeader>
+                  <div className="space-y-2">
+                    <div className="h-6 bg-muted rounded w-3/4" />
+                    <div className="h-4 bg-muted rounded w-1/2" />
+                  </div>
+                </CardHeader>
+                <CardContent className="space-y-3">
+                  <div className="h-4 bg-muted rounded" />
+                  <div className="h-4 bg-muted rounded w-2/3" />
+                  <div className="flex gap-2">
+                    <div className="h-8 bg-muted rounded w-20" />
+                    <div className="h-8 bg-muted rounded w-24" />
+                  </div>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        </div>
+      }
+    >
+      <LocalGroupsMap />
+    </Suspense>
+  )
+}
+
+export default async function LocalGroupsPage() {
+  // Page composée de blocs dans WordPress : la carte et la liste prennent la place du bloc « Liste de la page »
+  const blocks = await getPageBlocks("groupes-locaux")
+  if (blocks.length > 0) {
+    return (
+      <BlockPage
+        blocks={blocks}
+        pageTitle="Groupes locaux"
+        liste={
+          <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12">
+            <LocalGroupsList />
+          </section>
+        }
+      />
+    )
+  }
+
   const pictos = [
     "https://hebbkx1anhila5yf.public.blob.vercel-storage.com/picto%201-YFeeOd4CBQ2S2bGA4pPLgNc6hMYIPd.png", // picto 1
     "https://hebbkx1anhila5yf.public.blob.vercel-storage.com/picto%202-XT3JEJBM0RTr1nZ4p7W1zXmIKbvoE1.png", // picto 2
@@ -245,36 +297,7 @@ export default function LocalGroupsPage() {
           <LocalGroupsHeader />
         </Suspense>
 
-        {/* Map and Groups */}
-        <Suspense
-          fallback={
-            <div className="space-y-8">
-              <div className="h-96 w-full rounded-lg bg-muted animate-pulse" />
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                {Array.from({ length: 6 }).map((_, i) => (
-                  <Card key={i} className="animate-pulse">
-                    <CardHeader>
-                      <div className="space-y-2">
-                        <div className="h-6 bg-muted rounded w-3/4" />
-                        <div className="h-4 bg-muted rounded w-1/2" />
-                      </div>
-                    </CardHeader>
-                    <CardContent className="space-y-3">
-                      <div className="h-4 bg-muted rounded" />
-                      <div className="h-4 bg-muted rounded w-2/3" />
-                      <div className="flex gap-2">
-                        <div className="h-8 bg-muted rounded w-20" />
-                        <div className="h-8 bg-muted rounded w-24" />
-                      </div>
-                    </CardContent>
-                  </Card>
-                ))}
-              </div>
-            </div>
-          }
-        >
-          <LocalGroupsMap />
-        </Suspense>
+        <LocalGroupsList />
       </div>
     </div>
   )

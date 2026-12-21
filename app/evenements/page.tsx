@@ -3,6 +3,7 @@ import { getEvents, getArchivePageTitles, type WordPressEvent } from "@/lib/word
 import { EventTimeline } from "@/components/event-timeline"
 import { Highlighter } from "@/components/ui/highlighter"
 import Image from "next/image"
+import { BlockPage, getPageBlocks } from "@/components/blocks/block-page"
 
 // Rendu serveur (contenu présent dans le HTML pour l'indexation), régénéré toutes les 60 s
 export const revalidate = 60
@@ -22,9 +23,10 @@ function getTodayInParis(): string {
 }
 
 export default async function EventsPage() {
-  const [events, pageTitles] = await Promise.all([
+  const [events, pageTitles, blocks] = await Promise.all([
     getEvents().catch(() => [] as WordPressEvent[]),
     getArchivePageTitles().catch(() => null),
+    getPageBlocks("evenements").catch(() => []),
   ])
 
   const pageTitle = pageTitles?.page_evenements?.titre || "Événements"
@@ -37,6 +39,21 @@ export default async function EventsPage() {
   const upcomingEvents = (events || [])
     .filter((event) => getEventDay(event) >= today)
     .sort((a, b) => getEventDay(a).localeCompare(getEventDay(b)))
+
+  // Page composée de blocs dans WordPress : la frise prend la place du bloc « Liste de la page »
+  if (blocks.length > 0) {
+    return (
+      <BlockPage
+        blocks={blocks}
+        pageTitle="Événements"
+        liste={
+          <section className="container mx-auto px-4 pb-8">
+            <EventTimeline events={upcomingEvents} />
+          </section>
+        }
+      />
+    )
+  }
 
   return (
     <div className="container mx-auto px-4 py-8 pt-37.5 relative">

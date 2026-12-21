@@ -14,6 +14,7 @@ import { getArchivePageTitles } from "@/lib/wordpress"
 import { Highlighter } from "@/components/ui/highlighter"
 import ResourcesBannerClient from "@/app/ressources/ResourcesBannerClient"
 import Image from "next/image"
+import { BlockPage, getPageBlocks } from "@/components/blocks/block-page"
 
 function ResourcesHeader({ title, subtitle }: { title: string; subtitle: string }) {
   return (
@@ -50,6 +51,24 @@ function ResourcesHeader({ title, subtitle }: { title: string; subtitle: string 
 }
 
 export default async function ResourcesPage() {
+  // Page composée de blocs dans WordPress : la liste filtrable prend la place du bloc « Liste de la page »
+  const blocks = await getPageBlocks("ressources")
+  if (blocks.length > 0) {
+    return (
+      <BlockPage
+        blocks={blocks}
+        pageTitle="Ressources"
+        liste={
+          <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12">
+            <Suspense fallback={<div className="h-32" />}>
+              <ResourcesBannerClient />
+            </Suspense>
+          </section>
+        }
+      />
+    )
+  }
+
   const pageTitles = await getArchivePageTitles();
   const title = pageTitles?.page_ressources_et_kits?.titre || "Ressources et kits";
   const subtitle = pageTitles?.page_ressources_et_kits?.["sous-titre"] || "Découvrez notre collection de guides, outils et documents pour accompagner votre engagement et vos actions collectives.";

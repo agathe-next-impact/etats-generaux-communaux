@@ -4,6 +4,8 @@ Lit les champs historiques d'une page via l'API REST publique (valeurs brutes : 
 d'images, liens) et écrit le contenu équivalent en blocs dans un fichier JSON, prêt à être
 envoyé à WordPress (POST /wp-json/wp/v2/pages/{id} avec {"acf": {"blocs": [...]}}).
 Ne modifie rien dans WordPress : les champs historiques restent intacts.
+Page absente de WordPress (contact, newsletter, groupes-locaux…) : le fichier porte "id": null, son
+titre et son adresse, à créer avec POST /wp-json/wp/v2/pages {"title", "slug", "status": "publish", "acf"}.
 
     python wordpress-integration/migrate-blocs.py accueil les-egc a-propos --out dossier/
 """
@@ -17,11 +19,20 @@ def get(url):
     return json.load(urllib.request.urlopen(req, timeout=60))
 
 
-def page_raw(slug):
+def page_raw(slug, required=True):
     pages = get(f"{API}/pages?slug={slug}&_fields=id,slug,title,acf")
     if not pages:
-        raise SystemExit(f"Page introuvable : {slug}")
+        if required:
+            raise SystemExit(f"Page introuvable : {slug}")
+        return {"id": None, "slug": slug, "title": {"rendered": ""}, "acf": {}}
     return pages[0]
+
+
+@functools.cache
+def archives():
+    """Titres et sous-titres des pages de liste (options du thème)."""
+    data = get(API.replace("/wp/v2", "/mytheme/v1/titres-pages-darchives"))
+    return d(data.get("acf", data))
 
 
 def s(value, default=""):
@@ -268,6 +279,45 @@ def legal(default_title):
     return migrate
 
 
+def contact(acf, page):
+    return [
+        block("contact", logo=True, titre="Contactez-nous", email="lesetatsgenerauxcommunaux@gmail.com",
+              chapeau="Pour toute question, suggestion ou pour rejoindre le mouvement des États Généraux Communaux, "
+                      "n'hésitez pas à nous écrire.",
+              note="Cliquez sur l'adresse email pour nous envoyer un message directement depuis votre client de messagerie.",
+              encarts=[{"titre": "Rejoignez-nous", "texte": "Créez vos Etats Généraux Communaux et vos Assemblées citoyennes "
+                                                            "communales dans votre territoire."},
+                       {"titre": "Posez vos questions", "texte": "Nous sommes là pour répondre à toutes vos interrogations sur notre mouvement."}]),
+    ]
+
+
+def newsletter(acf, page):
+    titles = d(archives().get("page_newsletter"))
+    return [
+        block("entete", presentation="centree", badge="", titre=s(titles.get("titre"), "Newsletter"),
+              sous_titre=s(titles.get("sous-titre"), "Restez informé des dernières actualités, événements et initiatives des États "
+                                                     "Généraux Communaux. Inscrivez-vous à notre newsletter pour ne rien manquer."),
+              chapeau="", boutons=[], videos=[]),
+        block("formulaire", formulaire="newsletter"),
+    ]
+
+
+def liste(key, default_title, default_subtitle):
+    """Page de liste : en-tête compact (titres d'archives actuels), puis la liste."""
+    def migrate(acf, page):
+        titles = d(archives().get(key))
+        return [
+            block("entete", presentation="compacte", badge="", titre=s(titles.get("titre"), default_title),
+                  sous_titre=s(titles.get("sous-titre"), default_subtitle), chapeau="", boutons=[], videos=[]),
+            block("liste"),
+        ]
+    return migrate
+
+
+# Pages à créer si absentes : titre affiché dans l'administration
+NEW_PAGES = {"contact": "Contact", "newsletter": "Newsletter", "groupes-locaux": "Groupes locaux",
+             "evenements": "Événements", "ressources": "Ressources"}
+
 MIGRATIONS = {
     "accueil": lambda acf, page: accueil(acf),
     "les-egc": lambda acf, page: les_egc(acf),
@@ -279,6 +329,15 @@ MIGRATIONS = {
     "mentions-legales": legal("Mentions légales"),
     "politique-confidentialite": legal("Politique de confidentialité"),
     "politique-cookies": legal("Politique de cookies"),
+    "contact": contact,
+    "newsletter": newsletter,
+    "groupes-locaux": liste("page_communes", "Groupes Locaux", "Découvrez les groupes locaux de notre réseau partout en France. "
+                            "Rejoignez une communauté engagée près de chez vous et participez aux actions citoyennes locales."),
+    "evenements": liste("page_evenements", "Événements", "Découvrez tous nos événements, conférences, ateliers et manifestations."),
+    "actualites": liste("page_blog", "Tous les articles", "Explorez nos analyses, témoignages et réflexions sur l'engagement "
+                        "collectif et les mouvements sociaux."),
+    "ressources": liste("page_ressources_et_kits", "Ressources et kits", "Découvrez notre collection de guides, outils et documents "
+                        "pour accompagner votre engagement et vos actions collectives."),
 }
 
 if __name__ == "__main__":
@@ -287,8 +346,11 @@ if __name__ == "__main__":
     ap.add_argument("--out", default=".")
     args = ap.parse_args()
     for slug in args.slugs:
-        page = page_raw(slug)
+        page = page_raw(slug, required=slug not in NEW_PAGES)
         blocs = MIGRATIONS[slug](page.get("acf") or {}, page)
         path = pathlib.Path(args.out) / f"blocs-{slug}.json"
-        path.write_text(json.dumps({"id": page["id"], "acf": {"blocs": blocs}}, ensure_ascii=False, indent=1), encoding="utf8")
-        print(f"{slug} (page {page['id']}) : {len(blocs)} blocs -> {path}")
+        payload = {"id": page["id"], "acf": {"blocs": blocs}}
+        if page["id"] is None:
+            payload.update(title=NEW_PAGES[slug], slug=slug, status="publish")
+        path.write_text(json.dumps(payload, ensure_ascii=False, indent=1), encoding="utf8")
+        print(f"{slug} (page {page['id'] or 'à créer'}) : {len(blocs)} blocs -> {path}")
