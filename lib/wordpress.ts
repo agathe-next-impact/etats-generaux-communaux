@@ -609,18 +609,36 @@ async function validateJsonResponse(response: Response): Promise<any> {
   }
 }
 
+/** Build Vercel en cours (et non régénération d'une page en ligne). */
+const isBuildPhase = () => process.env.NEXT_PHASE === "phase-production-build"
+
+/** Pause avant la tentative n (1 s, 2 s, 4 s) : WP Engine sature parfois pendant les builds. */
+const retryDelay = (attempt: number) => new Promise((resolve) => setTimeout(resolve, 1000 * 2 ** (attempt - 1)))
+
+/**
+ * WordPress injoignable après toutes les tentatives. En ligne (régénération), on lève l'erreur :
+ * Next.js garde la dernière version publiée de la page. Pendant un build, on laisse passer
+ * (résultat vide) pour ne pas bloquer tout le déploiement : la page se met à jour dans la minute.
+ */
+function wordpressUnavailable(message: string): null {
+  if (isBuildPhase()) {
+    console.error(`${message} — build poursuivi, page mise à jour à la prochaine régénération`)
+    return null
+  }
+  throw new Error(message)
+}
+
 /**
  * Liste WordPress (articles, événements, ressources, groupes…). WP Engine renvoie parfois des
  * erreurs 500 passagères : trois tentatives, chacune sur une adresse distincte (Next.js mémorise
  * les requêtes identiques d'un même rendu et ne met en cache que les réponses 200).
- * Si WordPress reste injoignable, l'erreur est levée : en régénération, Next.js garde alors la
- * dernière version publiée de la page au lieu d'afficher une liste vide.
- * null : WordPress a répondu, mais sans liste exploitable (4xx, par exemple une page hors limites).
+ * Si WordPress reste injoignable : voir wordpressUnavailable.
+ * null : pas de liste exploitable (réponse 4xx, par exemple une page hors limites).
  */
 async function fetchWordPressList(url: string): Promise<{ data: unknown[]; response: Response } | null> {
   let lastError = ""
-  for (let attempt = 0; attempt < 3; attempt++) {
-    if (attempt > 0) await new Promise((resolve) => setTimeout(resolve, 500 * 2 ** (attempt - 1)))
+  for (let attempt = 0; attempt < 4; attempt++) {
+    if (attempt > 0) await retryDelay(attempt)
     try {
       const separator = url.includes("?") ? "&" : "?"
       const response = await fetch(attempt > 0 ? `${url}${separator}_essai=${attempt}` : url, {
@@ -638,7 +656,7 @@ async function fetchWordPressList(url: string): Promise<{ data: unknown[]; respo
       lastError = error instanceof Error ? error.message : String(error)
     }
   }
-  throw new Error(`WordPress injoignable : ${url} (${lastError})`)
+  return wordpressUnavailable(`WordPress injoignable : ${url} (${lastError})`)
 }
 
 export async function getPosts(params?: {
@@ -877,17 +895,16 @@ export async function getResource(
 
 /**
  * Page WordPress par son identifiant (slug) ; null si elle n'existe pas.
- * WP Engine renvoie parfois des erreurs 500 passagères : trois tentatives. Si WordPress reste
- * injoignable, l'erreur est levée plutôt que de renvoyer null : en régénération, Next.js garde
- * alors la dernière version publiée de la page au lieu d'afficher une page vide.
+ * WP Engine renvoie parfois des erreurs 500 passagères : quatre tentatives. Si WordPress reste
+ * injoignable : voir wordpressUnavailable (erreur en ligne, résultat vide pendant un build).
  */
 export async function getPageBySlug(slug: string): Promise<any | null> {
   const preview = await getPreviewContent("page", { slug })
   if (preview) return preview
   const url = `${WP_API_URL}/pages?slug=${encodeURIComponent(slug)}&acf_format=standard`
   let lastError = ""
-  for (let attempt = 0; attempt < 3; attempt++) {
-    if (attempt > 0) await new Promise((resolve) => setTimeout(resolve, 500 * 2 ** (attempt - 1)))
+  for (let attempt = 0; attempt < 4; attempt++) {
+    if (attempt > 0) await retryDelay(attempt)
     try {
       // Adresse distincte à chaque essai : Next.js mémorise les requêtes identiques d'un même rendu
       const response = await fetch(attempt > 0 ? `${url}&_essai=${attempt}` : url, {
@@ -905,7 +922,7 @@ export async function getPageBySlug(slug: string): Promise<any | null> {
       lastError = error instanceof Error ? error.message : String(error)
     }
   }
-  throw new Error(`WordPress injoignable pour la page « ${slug} » (${lastError})`)
+  return wordpressUnavailable(`WordPress injoignable pour la page « ${slug} » (${lastError})`)
 }
 
 export async function getHomePageData(): Promise<HomePageData | null> {
